@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Wild Survival</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Live as one of 32 real animals. Hunt, graze, fight and grow in an open world. Runs in your browser.">
+<meta name="theme-color" content="#0a0b0c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Wild Survival">
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="manifest" href="./manifest.webmanifest">
+<meta property="og:title" content="The Wild Survival"><meta property="og:description" content="32 animals. Four lands. Hunt, graze, fight and grow."><meta property="og:image" content="./cover.jpg">
+<style>html,body{color:#dcd8cf;background:#050606;margin:0}</style>
+  <script type="module" crossorigin src="./assets/index-CW_AYzhf.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C-O1MzqF.css">
+</head>
+<body data-input="kb">
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="hud" hidden>
+  <canvas id="compass" aria-hidden="true"></canvas>
+  <div id="target"><b></b><i class="bar"><u></u><s></s></i></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="vitals">
+    <div class="v left"><i class="bar" id="b-hunger"><s></s><em>Food</em></i><i class="bar" id="b-thirst"><s></s><em>Water</em></i></div>
+    <div class="v ctr"><i class="bar" id="b-hp"><u></u><s></s></i></div>
+    <div class="v right"><i class="bar" id="b-stam"><s></s></i></div>
+  </div>
+  <div id="life"><span id="stage"></span><i class="bar" id="b-grow"><s></s></i><span id="pack"></span></div>
+  <div id="prompt"></div>
+  <div id="gain"></div>
+  <div id="ret"></div>
+  <div id="fps" hidden></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tb top"><button data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button data-a="map" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button><button data-a="traits" aria-label="Instincts"><svg viewBox="0 0 24 24"><path d="M5 18l4-9 6 4 4-8"/><circle cx="5" cy="18" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="13" r="1.6"/><circle cx="19" cy="5" r="1.6"/></svg></button></div>
+  <button class="tb b-light" data-a="light" aria-label="Quick strike"><svg viewBox="0 0 24 24"><path d="M4 5c5 1 8 4 9 9M8 3c5 2 8 6 8 12M13 2c4 3 7 8 7 14"/></svg></button>
+  <button class="tb b-heavy" data-a="heavy" aria-label="Heavy strike"><svg viewBox="0 0 24 24"><path d="M3 8c6-3 12-3 18 0l-2 4-2-3-2 5-3-5-3 5-2-5-2 3zM6 17c4 2 8 2 12 0"/></svg></button>
+  <button class="tb b-special" data-a="special" aria-label="Signature strike"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg></button>
+  <button class="tb b-jump" data-a="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <button class="tb b-eat" data-a="eat" aria-label="Eat or drink"><span id="eatTxt">Eat</span></button>
+  <button class="tb b-stalk" data-a="stalk" aria-label="Stalk"><svg viewBox="0 0 24 24"><path d="M2 12c5-7 15-7 20 0-5 7-15 7-20 0z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="tb b-sprint" data-a="sprint" aria-label="Run"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
+  <button class="tb b-call" data-a="call" aria-label="Call the pack"><svg viewBox="0 0 24 24"><path d="M5 10v4l5 0 5 5V5l-5 5zM18 9c1.500 2 1.500 4 0 6"/></svg></button>
+  <button class="tb b-lock" data-a="lock" aria-label="Lock on"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><circle cx="12" cy="12" r="6"/></svg></button>
+  <button class="tb b-sense" data-a="sense" aria-label="Sense"><svg viewBox="0 0 24 24"><path d="M12 20c-4 0-5-3-5-5 0-4 5-5 5-12 0 7 5 8 5 12 0 2-1 5-5 5z"/></svg></button>
+</div>
+<div id="banner" aria-live="assertive"><b></b><i></i><span></span></div>
+<main id="ui"></main>
+<div id="load"><div class="lt"><h1>The Wild Survival</h1><p id="ltip"></p></div><div class="lb"><i id="lbar"></i></div><p id="lmsg">Waking the wild</p></div>
+<noscript>This game needs JavaScript and WebGL 2.</noscript>
+</body>
+</html>
