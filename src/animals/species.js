@@ -1,0 +1,72 @@
+// 57 real animals. sh = shoulder height (m), kg, hp, dmg, walk/run (m/s), st = stamina s, fur (m), herd size, voice.
+const S = (id, name, latin, bio, role, play, o) => ({ id, name, latin, bio, role, play, ...o });
+export const BIOMES = ['Snowbound', 'Forest', 'Jungle', 'Sahara'];
+const SN = 0, FO = 1, JU = 2, SA = 3, P = 'pred', Y = 'prey';
+export const SPECIES = [
+  // ---- FOREST
+  S('gray_wolf', 'Gray Wolf', 'Canis lupus', FO, P, 1, { sh: .80, kg: 45, hp: 110, dmg: 17, walk: 1.6, run: 15.5, st: 26, fur: .055, herd: [4, 7], voice: 'howl', atk: ['snapBite', 'hamstring', 'lunge'], txt: 'Hunts by wearing prey down. Never far from the pack.' }),
+  S('grizzly_bear', 'Grizzly Bear', 'Ursus arctos horribilis', FO, P, 1, { sh: 1.15, kg: 290, hp: 340, dmg: 38, walk: 1.5, run: 13.2, st: 15, fur: .065, herd: [1, 3], voice: 'roarBear', atk: ['bearSwipe', 'bearSlam', 'bearCharge'], txt: 'One blow can break an elk. Slow to anger, slower to stop.' }),
+  S('mountain_lion', 'Mountain Lion', 'Puma concolor', FO, P, 1, { sh: .70, kg: 70, hp: 130, dmg: 25, walk: 1.5, run: 17.5, st: 11, fur: .022, herd: [1, 3], voice: 'scream', atk: ['catSwipe', 'throatBite', 'pounce'], txt: 'Strong back legs. Leaps far and bites the neck.' }),
+  S('iberian_lynx', 'Iberian Lynx', 'Lynx pardinus', FO, P, 1, { sh: .60, kg: 14, hp: 72, dmg: 14, walk: 1.4, run: 16.5, st: 13, fur: .032, herd: [1, 3], voice: 'yowl', atk: ['catFlurry', 'napeBite', 'highPounce'], txt: 'Small, quick, and hard to hit.' }),
+  S('elk', 'Elk', 'Cervus canadensis', FO, Y, 1, { sh: 1.45, kg: 330, hp: 260, dmg: 24, walk: 1.6, run: 17.5, st: 28, fur: .03, herd: [6, 12], voice: 'bugle', atk: ['antlerJab', 'antlerSweep', 'antlerCharge'], txt: 'Wide antlers and a long stride.' }),
+  S('moose', 'Moose', 'Alces alces', FO, Y, 1, { sh: 1.95, kg: 500, hp: 380, dmg: 33, walk: 1.6, run: 15.5, st: 22, fur: .035, herd: [2, 4], voice: 'moo', atk: ['hoofStrike', 'palmShove', 'antlerCharge'], txt: 'Front hooves strike like hammers.' }),
+  S('american_bison', 'American Bison', 'Bison bison', FO, Y, 1, { sh: 1.80, kg: 850, hp: 480, dmg: 36, walk: 1.4, run: 15.5, st: 22, fur: .085, herd: [8, 16], voice: 'bellow', atk: ['hornHook', 'headRam', 'stampede'], txt: 'A wall of hump and horn.' }),
+  S('wild_boar', 'Wild Boar', 'Sus scrofa', FO, Y, 1, { sh: .90, kg: 110, hp: 190, dmg: 22, walk: 1.4, run: 12.5, st: 18, fur: .035, herd: [4, 9], voice: 'grunt', atk: ['tuskSlash', 'tuskGore', 'boarRush'], txt: 'Rips upward with short tusks.' }),
+  S('red_fox', 'Red Fox', 'Vulpes vulpes', FO, P, 0, { sh: .40, kg: 7, hp: 38, dmg: 7, walk: 1.2, run: 13, st: 18, fur: .038, herd: [1, 3], voice: 'yap', atk: ['snapBite', 'mousePounce'] }),
+  S('badger', 'European Badger', 'Meles meles', FO, P, 0, { sh: .30, kg: 12, hp: 70, dmg: 10, walk: .8, run: 7.5, st: 10, fur: .035, herd: [2, 4], voice: 'grunt', atk: ['clawRake', 'gripBite'] }),
+  S('coyote', 'Coyote', 'Canis latrans', FO, P, 0, { sh: .58, kg: 14, hp: 58, dmg: 10, walk: 1.4, run: 16, st: 24, fur: .04, herd: [2, 5], voice: 'howl', atk: ['snapBite', 'hamstring'] }),
+  S('roe_deer', 'Roe Deer', 'Capreolus capreolus', FO, Y, 0, { sh: .72, kg: 25, hp: 62, dmg: 8, walk: 1.3, run: 16.5, st: 24, fur: .02, herd: [3, 7], voice: 'bark', atk: ['antlerJab', 'mule'] }),
+  S('whitetail', 'White-tailed Deer', 'Odocoileus virginianus', FO, Y, 0, { sh: 1.0, kg: 80, hp: 105, dmg: 13, walk: 1.4, run: 16.5, st: 26, fur: .02, herd: [4, 9], voice: 'bark', atk: ['antlerJab', 'hoofStrike'] }),
+  S('raccoon', 'Raccoon', 'Procyon lotor', FO, Y, 0, { sh: .32, kg: 8, hp: 42, dmg: 6, walk: .8, run: 6.6, st: 10, fur: .035, herd: [2, 4], voice: 'chitter', atk: ['clawRake', 'snapBite'] }),
+  // ---- SNOWBOUND
+  S('polar_bear', 'Polar Bear', 'Ursus maritimus', SN, P, 1, { sh: 1.40, kg: 450, hp: 390, dmg: 41, walk: 1.5, run: 11.5, st: 14, fur: .06, herd: [1, 3], voice: 'roarBear', atk: ['bearSwipe', 'pileDrive', 'bearCharge'], txt: 'Largest hunter on land. Swims for hours.' }),
+  S('snow_leopard', 'Snow Leopard', 'Panthera uncia', SN, P, 1, { sh: .62, kg: 45, hp: 105, dmg: 22, walk: 1.4, run: 17, st: 12, fur: .055, herd: [1, 2], voice: 'yowl', atk: ['catSwipe', 'throatBite', 'cliffLeap'], txt: 'Thick tail for balance, huge leap for the kill.' }),
+  S('arctic_wolf', 'Arctic Wolf', 'Canis lupus arctos', SN, P, 1, { sh: .76, kg: 42, hp: 108, dmg: 16, walk: 1.6, run: 15.5, st: 28, fur: .065, herd: [4, 7], voice: 'howl', atk: ['snapBite', 'dragDown', 'lunge'], txt: 'White coat, white land. The pack tests every herd.' }),
+  S('siberian_tiger', 'Siberian Tiger', 'Panthera tigris altaica', SN, P, 1, { sh: 1.00, kg: 210, hp: 250, dmg: 37, walk: 1.5, run: 16.5, st: 11, fur: .048, herd: [1, 2], voice: 'roarCat', atk: ['heavySwipe', 'napeCrush', 'ambushLeap'], txt: 'Biggest of the cats. Hunts alone in deep snow.' }),
+  S('musk_ox', 'Musk Ox', 'Ovibos moschatus', SN, Y, 1, { sh: 1.35, kg: 340, hp: 360, dmg: 31, walk: 1.2, run: 11.5, st: 18, fur: .13, herd: [6, 12], voice: 'bellow', atk: ['hornHook', 'headRam', 'shieldCharge'], txt: 'The herd forms a ring of horns.' }),
+  S('reindeer', 'Reindeer', 'Rangifer tarandus', SN, Y, 1, { sh: 1.15, kg: 150, hp: 180, dmg: 19, walk: 1.6, run: 17.5, st: 34, fur: .045, herd: [8, 16], voice: 'grunt', atk: ['antlerJab', 'antlerSweep', 'hoofRake'], txt: 'Walks farther than any land animal.' }),
+  S('dall_sheep', 'Dall Sheep', 'Ovis dalli', SN, Y, 1, { sh: 1.00, kg: 95, hp: 160, dmg: 25, walk: 1.3, run: 13.5, st: 20, fur: .04, herd: [6, 12], voice: 'bleat', atk: ['buttShort', 'rearClash', 'ramCharge'], txt: 'Rears up, then falls on you horns first.' }),
+  S('mountain_goat', 'Mountain Goat', 'Oreamnos americanus', SN, Y, 1, { sh: 1.00, kg: 90, hp: 160, dmg: 22, walk: 1.2, run: 12, st: 20, fur: .075, herd: [4, 9], voice: 'bleat', atk: ['hornStab', 'sideHook', 'mule'], txt: 'Steep rock is home. Short horns stab deep.' }),
+  S('canada_lynx', 'Canada Lynx', 'Lynx canadensis', SN, P, 0, { sh: .55, kg: 11, hp: 56, dmg: 11, walk: 1.2, run: 15, st: 12, fur: .045, herd: [1, 2], voice: 'yowl', atk: ['catFlurry', 'napeBite'] }),
+  S('wolverine', 'Wolverine', 'Gulo gulo', SN, P, 0, { sh: .42, kg: 16, hp: 105, dmg: 15, walk: 1.0, run: 11, st: 20, fur: .05, herd: [1, 2], voice: 'growl', atk: ['gripBite', 'clawRake'] }),
+  S('stoat', 'Stoat', 'Mustela erminea', SN, P, 0, { sh: .13, kg: .4, hp: 18, dmg: 4, walk: .7, run: 7.5, st: 10, fur: .014, herd: [1, 3], voice: 'chitter', atk: ['napeBite', 'snapBite'] }),
+  S('wild_yak', 'Wild Yak', 'Bos mutus', SN, Y, 0, { sh: 1.85, kg: 800, hp: 440, dmg: 32, walk: 1.2, run: 11.5, st: 18, fur: .11, herd: [5, 10], voice: 'bellow', atk: ['hornHook', 'headRam'] }),
+  S('saiga', 'Saiga Antelope', 'Saiga tatarica', SN, Y, 0, { sh: .72, kg: 36, hp: 72, dmg: 9, walk: 1.4, run: 19.5, st: 32, fur: .03, herd: [8, 16], voice: 'bleat', atk: ['hornStab', 'mule'] }),
+  S('argali', 'Argali Sheep', 'Ovis ammon', SN, Y, 0, { sh: 1.15, kg: 140, hp: 185, dmg: 24, walk: 1.3, run: 14, st: 20, fur: .028, herd: [5, 11], voice: 'bleat', atk: ['buttShort', 'rearClash'] }),
+  // ---- JUNGLE
+  S('bengal_tiger', 'Bengal Tiger', 'Panthera tigris tigris', JU, P, 1, { sh: .98, kg: 200, hp: 235, dmg: 36, walk: 1.5, run: 17, st: 11, fur: .024, herd: [1, 2], voice: 'roarCat', atk: ['heavySwipe', 'throatBite', 'ambushLeap'], txt: 'Stripes turn to shadow in tall grass.' }),
+  S('jaguar', 'Jaguar', 'Panthera onca', JU, P, 1, { sh: .72, kg: 95, hp: 180, dmg: 32, walk: 1.4, run: 16, st: 11, fur: .015, herd: [1, 2], voice: 'cough', atk: ['catSwipe', 'skullBite', 'pounce'], txt: 'Bites through bone and turtle shell.' }),
+  S('black_caiman', 'Black Caiman', 'Melanosuchus niger', JU, P, 1, { sh: .52, kg: 350, hp: 340, dmg: 41, walk: .9, run: 6.2, st: 9, fur: 0, herd: [2, 5], voice: 'hiss', swim: 7.5, atk: ['jawSnap', 'deathRoll', 'tailLash'], txt: 'Slow on land. Terror in water.' }),
+  S('dhole', 'Dhole', 'Cuon alpinus', JU, P, 1, { sh: .53, kg: 18, hp: 78, dmg: 13, walk: 1.5, run: 15.5, st: 28, fur: .028, herd: [6, 11], voice: 'whistle', atk: ['snapBite', 'hamstring', 'leapGrip'], txt: 'The whistling dog. Big packs beat tigers.' }),
+  S('malayan_tapir', 'Malayan Tapir', 'Tapirus indicus', JU, Y, 1, { sh: 1.05, kg: 300, hp: 290, dmg: 24, walk: 1.2, run: 12.5, st: 17, fur: .008, herd: [2, 5], voice: 'squeal', atk: ['tapirBite', 'shoulderBarge', 'boarRush'], txt: 'Half black, half white. Bites far harder than you think.' }),
+  S('gaur', 'Gaur', 'Bos gaurus', JU, Y, 1, { sh: 1.90, kg: 950, hp: 500, dmg: 39, walk: 1.3, run: 14.5, st: 18, fur: .012, herd: [5, 11], voice: 'bellow', atk: ['hornHook', 'sideSwing', 'stampede'], txt: 'Largest wild cattle. Tigers think twice.' }),
+  S('gorilla', 'Mountain Gorilla', 'Gorilla beringei beringei', JU, Y, 1, { sh: 1.25, kg: 190, hp: 330, dmg: 38, walk: 1.2, run: 10.5, st: 16, fur: .055, herd: [4, 8], voice: 'hoot', atk: ['fistSwing', 'doubleSlam', 'bluffCharge'], txt: 'Beats his chest, then means it.' }),
+  S('axis_deer', 'Axis Deer', 'Axis axis', JU, Y, 1, { sh: .92, kg: 75, hp: 125, dmg: 17, walk: 1.4, run: 18, st: 28, fur: .012, herd: [7, 14], voice: 'bark', atk: ['antlerJab', 'antlerSweep', 'mule'], txt: 'Many eyes. One bark and all run.' }),
+  S('giant_anteater', 'Giant Anteater', 'Myrmecophaga tridactyla', JU, Y, 0, { sh: .60, kg: 36, hp: 120, dmg: 20, walk: .9, run: 7.5, st: 11, fur: .06, herd: [1, 2], voice: 'growl', atk: ['clawRake', 'clawHug'] }),
+  S('okapi', 'Okapi', 'Okapia johnstoni', JU, Y, 0, { sh: 1.55, kg: 250, hp: 200, dmg: 18, walk: 1.4, run: 15.5, st: 22, fur: .01, herd: [2, 4], voice: 'cough', atk: ['mule', 'neckSwing'] }),
+  S('muntjac', 'Muntjac', 'Muntiacus muntjak', JU, Y, 0, { sh: .50, kg: 20, hp: 52, dmg: 7, walk: 1.1, run: 14, st: 18, fur: .012, herd: [2, 4], voice: 'bark', atk: ['tuskSlash', 'mule'] }),
+  S('ocelot', 'Ocelot', 'Leopardus pardalis', JU, P, 0, { sh: .45, kg: 11, hp: 54, dmg: 11, walk: 1.2, run: 15, st: 11, fur: .014, herd: [1, 2], voice: 'yowl', atk: ['catSwipe', 'highPounce'] }),
+  S('komodo_dragon', 'Komodo Dragon', 'Varanus komodoensis', JU, P, 0, { sh: .42, kg: 80, hp: 185, dmg: 23, walk: .9, run: 5.8, st: 10, fur: 0, herd: [1, 3], voice: 'hiss', atk: ['jawSnap', 'tailLash'] }),
+  S('clouded_leopard', 'Clouded Leopard', 'Neofelis nebulosa', JU, P, 0, { sh: .52, kg: 20, hp: 74, dmg: 16, walk: 1.2, run: 15, st: 11, fur: .02, herd: [1, 2], voice: 'yowl', atk: ['catSwipe', 'napeBite'] }),
+  // ---- SAHARA
+  S('lion', 'African Lion', 'Panthera leo', SA, P, 1, { sh: 1.15, kg: 190, hp: 240, dmg: 35, walk: 1.5, run: 16.5, st: 12, fur: .10, herd: [3, 6], voice: 'roarLion', atk: ['prideMaul', 'throatBite', 'pounce'], txt: 'The only cat that hunts as a family.' }),
+  S('cheetah', 'Cheetah', 'Acinonyx jubatus', SA, P, 1, { sh: .82, kg: 50, hp: 95, dmg: 21, walk: 1.5, run: 27, st: 9, fur: .012, herd: [1, 4], voice: 'chirp', atk: ['tripSwipe', 'throatBite', 'sprintTackle'], txt: 'Fastest on land. Short burst, then rest.' }),
+  S('spotted_hyena', 'Spotted Hyena', 'Crocuta crocuta', SA, P, 1, { sh: .82, kg: 60, hp: 150, dmg: 25, walk: 1.5, run: 15, st: 32, fur: .03, herd: [4, 9], voice: 'whoop', atk: ['boneBite', 'shakeBite', 'lunge'], txt: 'Jaws that crack bone. Clans steal from lions.' }),
+  S('wild_dog', 'African Wild Dog', 'Lycaon pictus', SA, P, 1, { sh: .72, kg: 26, hp: 88, dmg: 14, walk: 1.6, run: 17.5, st: 40, fur: .014, herd: [6, 12], voice: 'whistle', atk: ['snapBite', 'dragDown', 'leapGrip'], txt: 'Best hunter in Africa. Never gives up.' }),
+  S('elephant', 'African Elephant', 'Loxodonta africana', SA, Y, 1, { sh: 3.20, kg: 5400, hp: 1100, dmg: 70, walk: 1.6, run: 9.5, st: 22, fur: 0, herd: [4, 8], voice: 'trumpet', atk: ['tuskGore', 'trunkSwing', 'stomp'], txt: 'Nothing here is bigger. Remembers every wrong.' }),
+  S('black_rhino', 'Black Rhinoceros', 'Diceros bicornis', SA, Y, 1, { sh: 1.60, kg: 1100, hp: 560, dmg: 50, walk: 1.3, run: 14, st: 15, fur: 0, herd: [1, 3], voice: 'snort', atk: ['hornToss', 'sideHook', 'rhinoCharge'], txt: 'Bad eyes, bad mood, long horn.' }),
+  S('scimitar_oryx', 'Scimitar Oryx', 'Oryx dammah', SA, Y, 1, { sh: 1.20, kg: 140, hp: 175, dmg: 27, walk: 1.5, run: 17, st: 30, fur: .012, herd: [7, 14], voice: 'moo', atk: ['scimitarSweep', 'spearThrust', 'mule'], txt: 'Horns like curved swords. Kneels to fight.' }),
+  S('dromedary', 'Dromedary Camel', 'Camelus dromedarius', SA, Y, 1, { sh: 1.90, kg: 500, hp: 340, dmg: 28, walk: 1.6, run: 16.5, st: 44, fur: .02, herd: [4, 9], voice: 'groan', atk: ['camelBite', 'neckSwing', 'kickOut'], txt: 'Can cross the sand for days with no drink.' }),
+  S('fennec_fox', 'Fennec Fox', 'Vulpes zerda', SA, P, 0, { sh: .20, kg: 1.4, hp: 22, dmg: 4, walk: .8, run: 9.5, st: 14, fur: .024, herd: [2, 5], voice: 'yap', atk: ['mousePounce', 'snapBite'] }),
+  S('golden_jackal', 'Golden Jackal', 'Canis aureus', SA, P, 0, { sh: .45, kg: 10, hp: 48, dmg: 9, walk: 1.3, run: 15, st: 22, fur: .028, herd: [2, 5], voice: 'howl', atk: ['lunge', 'snapBite'] }),
+  S('warthog', 'Warthog', 'Phacochoerus africanus', SA, Y, 0, { sh: .75, kg: 80, hp: 150, dmg: 20, walk: 1.2, run: 13.5, st: 16, fur: .02, herd: [3, 7], voice: 'grunt', atk: ['tuskSlash', 'boarRush'] }),
+  S('giraffe', 'Giraffe', 'Giraffa camelopardalis', SA, Y, 0, { sh: 3.00, kg: 1100, hp: 480, dmg: 46, walk: 1.7, run: 14.5, st: 22, fur: .008, herd: [3, 7], voice: 'snort', atk: ['neckSwing', 'kickOut'] }),
+  S('plains_zebra', 'Plains Zebra', 'Equus quagga', SA, Y, 0, { sh: 1.35, kg: 300, hp: 205, dmg: 27, walk: 1.5, run: 17.5, st: 28, fur: .008, herd: [8, 16], voice: 'bray', atk: ['mule', 'horseBite'] }),
+  S('gazelle', "Thomson's Gazelle", 'Eudorcas thomsonii', SA, Y, 0, { sh: .65, kg: 25, hp: 58, dmg: 8, walk: 1.3, run: 22, st: 24, fur: .008, herd: [10, 18], voice: 'bleat', atk: ['hornStab', 'antlerSweep'] }),
+  S('caracal', 'Caracal', 'Caracal caracal', SA, P, 0, { sh: .48, kg: 15, hp: 60, dmg: 12, walk: 1.3, run: 17.5, st: 11, fur: .012, herd: [1, 2], voice: 'yowl', atk: ['catFlurry', 'highPounce'] }),
+];
+export const BY = Object.fromEntries(SPECIES.map(s => [s.id, s]));
+// linear size used by the fight rules: cube root of weight
+for (const s of SPECIES) { s.size = Math.cbrt(s.kg); if (s.role === 'prey' || ['raccoon'].includes(s.id)) s.diet = s.id === 'raccoon' ? 'plants' : 'plants'; else s.diet = 'meat'; }
+export const STAGE = [{ s: 1, v: 1, hp: 1, dmg: 1, bulk: 0 }, { s: 1.32, v: 1.18, hp: 1.2, dmg: 1.35, bulk: .55 }, { s: 1.8, v: 1.6, hp: 1.45, dmg: 1.9, bulk: 1.15 }];
+export const STAGE_NAME = ['Young', 'Prime', 'Apex'];

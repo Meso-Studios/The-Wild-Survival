@@ -1,0 +1,2 @@
+import { call, SFX, BED, bird, impulse, seed } from './synth.js';
+onmessage = e => { const { id, k, a } = e.data; seed(id * 7919 + 13); let r; if (k === 'call') r = call(a[0], a[1], a[2]); else if (k === 'sfx') r = SFX[a[0]](); else if (k === 'bed') r = BED[a[0]](); else if (k === 'bird') r = bird(a[0]); else if (k === 'ir') { const [L, R] = impulse(...a); postMessage({ id, L, R }, [L.buffer, R.buffer]); return; } postMessage({ id, r }, [r.buffer]); };

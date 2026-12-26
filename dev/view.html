@@ -1,0 +1,12 @@
+<!doctype html><body style="margin:0;background:#667"><canvas id=c></canvas><script type=module>
+import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search), files=q.get('f').split(','), W=+q.get('w')||1200,H=+q.get('h')||700, views=(q.get('v')||'35').split(',').map(Number);
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.toneMapping=THREE.ACESFilmicToneMapping; r.setScissorTest(true);
+const s=new THREE.Scene(); s.background=new THREE.Color(0x8899aa); s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture; const l=new THREE.DirectionalLight(0xffffff,2.5); l.position.set(3,5,4); s.add(l);
+const ld=new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder); const n=files.length*views.length, cols=Math.ceil(Math.sqrt(n*W/H*.75)), rows=Math.ceil(n/cols); let i=0; const info=[];
+for(const f of files){ let g; try{ g=(await ld.loadAsync('/@fs'+f)).scene }catch(e){ info.push(f+' '+e.message); i+=views.length; continue }
+ g.traverse(o=>{ if(o.material){ o.material.side=2; if(o.material.transparent){o.material.transparent=false;o.material.alphaTest=.4} } });
+ s.add(g); const b=new THREE.Box3().setFromObject(g), ct=b.getCenter(new THREE.Vector3()), sz=b.getSize(new THREE.Vector3()); info.push(f.split('/').pop()+' '+sz.toArray().map(x=>x.toFixed(2)));
+ for(const v of views){ const cam=new THREE.PerspectiveCamera(28,(W/cols)/(H/rows),.01,1000), a=v*Math.PI/180, d=sz.length()*1.62; cam.position.set(ct.x+Math.sin(a)*d,ct.y+d*.16,ct.z+Math.cos(a)*d); cam.lookAt(ct); const x=(i%cols)*W/cols,y=H-(Math.floor(i/cols)+1)*H/rows; r.setViewport(x,y,W/cols,H/rows); r.setScissor(x,y,W/cols,H/rows); r.render(s,cam); i++; } s.remove(g); }
+window.INFO=info; window.READY=true;
+</script>
