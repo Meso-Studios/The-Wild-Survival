@@ -1,1 +1,10 @@
-{ "name": "The Wild Survival", "short_name": "Wild Survival", "display": "fullscreen", "orientation": "landscape", "background_color": "#050606", "theme_color": "#0a0b0c", "start_url": "./", "icons": [ { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }, { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" } ] }
+{
+  "id": "./", "name": "The Wild Survival", "short_name": "Wild Survival", "description": "Live as one of 40 real animals. Hunt, graze, fly, fight and grow in an open world.",
+  "display": "fullscreen", "orientation": "landscape", "background_color": "#050606", "theme_color": "#0a0b0c", "start_url": "./", "scope": "./", "categories": ["games"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-mask-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ]
+}

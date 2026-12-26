@@ -49,6 +49,8 @@ All pictures are taken in the game.
 
 **Flying.** Press jump to take off. You fly where you look: look up to climb, down to dive. Let go of the stick low over the ground to land. If something bites and holds you, press jump or strike to shake free.
 
+**On a Mac.** Two fingers on the trackpad turn the view and a pinch zooms. A two-finger click is the heavy strike. The menu page *Mac app* puts the game in the Dock with its own window (Chrome and Edge: *Add to the Dock*; Safari: *File, Add to Dock*) and can keep all files on the Mac, so it also plays with no internet. It is the same browser game: nothing to unpack, nothing to sign.
+
 On an iPhone, use *Share, Add to Home Screen* to play without the browser bars.
 
 ## How it is made
@@ -57,7 +59,7 @@ On an iPhone, use *Share, Add to Home Screen* to play without the browser bars.
 - **Light.** Own HDR pipeline on three.js and WebGL 2: physical sky, volume clouds painted a small tile per frame, cascaded shadows, soft light through leaves, bloom, sun shafts, depth of field, ambient occlusion, filmic tone.
 - **Animals.** Each model was cleaned, given a 36-bone skeleton, three detail levels, fur shells, a real mouth with teeth, muscle growth per stage and painted coats. Stride rate and gait changes follow measured laws for body weight, speed builds up from push-off force, and feet lock to the ground. Birds have feathered wings built feather by feather. All 78 strikes are keyed by hand. Death is a physics ragdoll.
 - **Sound.** Every call, step, bite and gust is made in code from a throat model (vocal folds and vocal tract, scaled by body weight) and small physical models. No animal recordings are used. The music was written for the game and rendered from orchestral samples.
-- **Speed.** Render scale moves to hold frame rate, art does not change. Phones aim for 40 fps on Ultra. You can turn on a frame counter in Settings.
+- **Speed.** Render scale moves to hold frame rate, art does not change. Phones aim for 40 fps on Ultra. Macs aim for 50 and treat 40 as the floor: packed HDR, a ceiling on pixels, and a second gear that thins far detail only when the render scale is not enough. Textures leave main memory once they are on the graphics chip, and species you left behind are unloaded, so memory stays level in a long life. You can turn on a frame counter in Settings.
 
 ## Run it yourself
 
@@ -67,7 +69,7 @@ npm run dev      # http://127.0.0.1:5173
 npm run build    # writes dist/
 ```
 
-`?q=low|medium|high|ultra` forces a graphics level and `?seed=123` builds a different land.
+`?q=low|medium|high|ultra` forces a graphics level and `?seed=123` builds a different land. `?mac` turns on the Mac mode on any desktop.
 
 `tools/` holds the asset pipeline (rigging, coats, tree building, texture packing, music). It expects the raw source files, which are not in this repository.
 

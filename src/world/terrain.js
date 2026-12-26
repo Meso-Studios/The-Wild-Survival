@@ -20,7 +20,8 @@ export class Terrain {
     this.w = w; this.q = q; this.H = w.height;
     const dt = (d, s, f, t, lin, mip) => { const x = new THREE.DataTexture(d, s, s, f, t); x.minFilter = mip ? THREE.LinearMipmapLinearFilter : lin ? THREE.LinearFilter : THREE.NearestFilter; x.magFilter = lin ? THREE.LinearFilter : THREE.NearestFilter; x.generateMipmaps = !!mip; x.needsUpdate = true; return x; };
     U.uHgt.value = dt(w.height, M, THREE.RedFormat, THREE.FloatType); U.uWat.value = dt(w.water, N, THREE.RedFormat, THREE.FloatType);
-    U.uNrm.value = dt(w.normal, M, THREE.RGBAFormat, THREE.UnsignedByteType, true, true); U.uNrm.value.anisotropy = 4; U.uBio.value = dt(w.biome, N, THREE.RGBAFormat, THREE.UnsignedByteType, true, true); U.uAux.value = dt(w.aux, N, THREE.RGBAFormat, THREE.UnsignedByteType, true, true);
+    U.uNrm.value = dt(w.normal, M, THREE.RGBAFormat, THREE.UnsignedByteType, true, true); U.uNrm.value.anisotropy = 4; { const n = w.normal, b = this.bare = new Uint8Array(M * M >> 3); for (let i = 0, k = 3; i < M * M; i++, k += 4) if (n[k] === 0) b[i >> 3] |= 1 << (i & 7); const t = U.uNrm.value; t.onUpdate = () => { t.image.data = null; w.normal = null; t.onUpdate = null; }; } // 16 MB lives on the graphics chip only; one bit a cell stays here
+    U.uBio.value = dt(w.biome, N, THREE.RGBAFormat, THREE.UnsignedByteType, true, true); U.uAux.value = dt(w.aux, N, THREE.RGBAFormat, THREE.UnsignedByteType, true, true);
     U.uGndA.value = tex.gA; U.uGndN.value = tex.gN;
     // min / max / water per 32 m block, then a pyramid
     const B = 128, b = M / B; this.lv = [{ n: B, mn: new Float32Array(B * B), mx: new Float32Array(B * B), wt: new Uint8Array(B * B) }];
