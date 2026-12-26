@@ -17,7 +17,7 @@ sm=lambda a,b,x: (lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 HOOF={'cervid','bovid','caprid','antelope','suid','equid','camel','giraffid'}
 PREDF={'canid','felid','ursid','mustelid','hyaenid','reptile'}
 # colour repair: tint, saturation, gain, gamma
-GR={'golden_jackal':((1.02,.97,.86),.95,.92,1),'caracal':((1,.93,.82),.8,.86,1),'mountain_lion':((1,.95,.86),.95,.92,1),'iberian_lynx':((1.02,.97,.88),1,.92,1.12),'gray_wolf':((1.02,.98,.92),.9,.92,1),'grizzly_bear':((1.08,.98,.86),1.0,1.25,1),'red_fox':((1.0,.86,.76),.86,.84,1),'elk':((1,.95,.87),.92,.92,1),'moose':((1.05,.96,.86),1,1.05,1),'american_bison':((1.12,.96,.80),.8,.95,1),
+GR={'brown_hare':((1.04,.97,.86),1,.9,1.05),'arctic_hare':((1,1,1.03),.08,1.02,.34),'leopard':((1.02,.95,.82),1.1,.93,1.05),'wildcat':((1.06,.98,.86),1.1,.95,1.05),'striped_hyena':((1.04,.98,.88),.9,.88,1.1),'porcupine':((1.05,.98,.88),.8,.85,1.1),'barbary_sheep':((1.05,.95,.80),1,.84,1.1),'black_bear':((1.1,1,.9),.7,1.05,1),'chamois':((1.02,.95,.85),1,.88,1.05),'salamander':((1,1,.92),1,.9,1),'golden_jackal':((1.02,.97,.86),.95,.92,1),'caracal':((1,.93,.82),.8,.86,1),'mountain_lion':((1,.95,.86),.95,.92,1),'iberian_lynx':((1.02,.97,.88),1,.92,1.12),'gray_wolf':((1.02,.98,.92),.9,.92,1),'grizzly_bear':((1.08,.98,.86),1.0,1.25,1),'red_fox':((1.0,.86,.76),.86,.84,1),'elk':((1,.95,.87),.92,.92,1),'moose':((1.05,.96,.86),1,1.05,1),'american_bison':((1.12,.96,.80),.8,.95,1),
 'wild_boar':((1.05,.98,.88),1,1.05,1),'badger':((1.05,1,.93),.8,.95,1),'coyote':((1.05,.98,.88),1,.95,1),'roe_deer':((1,.93,.84),.68,.82,1),'whitetail':((1,.95,.88),.85,.95,1),'raccoon':((1.08,1,.9),.6,1.12,1),'polar_bear':((1.0,.97,.89),1,.9,1),'snow_leopard':((1.05,1,.92),.7,.95,1.12),
 'arctic_wolf':((1,.98,.93),1,.92,1),'siberian_tiger':((1.0,.93,.82),.80,1.05,1),'musk_ox':((1.05,.97,.88),1,.9,1),'reindeer':((1.05,.98,.9),1,1.0,1),'dall_sheep':((1,.97,.9),1,.93,1),'mountain_goat':((1,.97,.9),1,.93,1),'canada_lynx':((1.04,.98,.9),1,.82,1),'wolverine':((1.1,.98,.85),1,1.1,1),'stoat':((1,.98,.94),1,.93,1),
 'wild_yak':((1.2,1.02,.86),.5,.95,1),'saiga':((1,.96,.88),.85,.9,1),'argali':((1.02,.97,.9),.9,.95,1),'bengal_tiger':((1,.95,.85),.92,.98,1),'jaguar':((1.02,.96,.85),1.05,.95,1.05),'black_caiman':((1.02,1.02,.92),1,.8,1),'dhole':((1,.93,.85),.86,.9,1),'malayan_tapir':((1.05,1,.94),.8,.92,1),'gaur':((1.05,.97,.88),.9,.92,1),
@@ -101,7 +101,7 @@ def bind(sid,tex=True):
     # ---- shape edits that need weights
     ts=fx.get('tailScale'); 
     if ts:
-        tw=np.clip(W[:,8:12].sum(1)*1.3-.15,0,1)[:,None]; a=J['tail4']-J['tail0']; a/=np.linalg.norm(a); r=Q-J['tail0']; lo=(r@a)[:,None]*a; Q=Q+tw*(J['tail0']+lo*ts+(r-lo)*max(ts,.75)-Q)
+        tw=np.clip(W[:,8:12].sum(1)*1.3-.15,0,1)[:,None]; a=J['tail4']-J['tail0']; a/=np.linalg.norm(a); r=Q-J['tail0']; lo=(r@a)[:,None]*a; Q=Q+tw*(J['tail0']+lo*ts+(r-lo)*(fx.get('tailThin') or max(ts,.75))-Q)
         for k in range(1,5): J['tail%d'%k]=J['tail0']+(J['tail%d'%k]-J['tail0'])*ts
     es=fx.get('earScale')
     if es:
@@ -168,6 +168,7 @@ def bind(sid,tex=True):
             f=np.array(f); tri=np.array(pts); v0=np.cross(tri[f[0,1]]-tri[f[0,0]],tri[f[0,2]]-tri[f[0,0]]); f=f if v0@upv>0 else f[:,::-1]; m_=len(pts); si=np.zeros((m_,4),'u1'); si[:,0]=7; sw=np.zeros((m_,4)); sw[:,0]=1
             V['P'].append(tri);V['N'].append(np.array(ns));V['T'].append(np.zeros((m_,2)));V['SI'].append(si);V['SW'].append(sw);V['A'].append(np.zeros((m_,4)));V['B'].append(np.column_stack([np.zeros(m_),np.full(m_,.6),np.full(m_,.8)])); F.append(f+nb); nb+=m_
     back=float(np.percentile(Q[(np.abs(Q[:,2]-J['elbowL'][2])<.06)&(head<.3),1],99)) if fam not in('reptile',) else float(J['chest'][1]+.08)
+    if fam=='leporid': back=float(J['chest'][1]+.16)
     meta.update(back=back,hl=float(hl),bones=[BN[i] for i in range(36)],mouth=[M0.tolist(),M1.tolist()])
     arr={k:np.vstack(v) for k,v in V.items()}; FI=np.vstack(F).astype('u4')
     with open(OUT+sid+'.raw','wb') as f:
@@ -180,6 +181,7 @@ def textures(sid,fam,P,T,I,J,A1,inv,Q,W):
     tx=rig.load(SRC[sid][0])[4]; S=2048; t=(T%1.0).astype('f8'); at=np.column_stack([P,A1[:,0],A1[:,3]]).astype('f4'); C=5; out=np.zeros((S,S,C),'f4'); mk=np.zeros((S,S),'u1')
     t=t.copy(order='C'); I8=I.astype('i8').copy(order='C'); at=at.copy(order='C'); G.uvbake(t.ctypes.data_as(ctypes.c_void_p),I8.ctypes.data_as(ctypes.c_void_p),ctypes.c_long(len(I)),at.ctypes.data_as(ctypes.c_void_p),C,S,out.ctypes.data_as(ctypes.c_void_p),mk.ctypes.data_as(ctypes.c_void_p))
     col=cv2.resize(tx['col'][...,:3],(S,S)).astype('f4')/255; mul,sat,gain,gam=GR[sid]; hard=out[...,4:5]; g=col.mean(2,keepdims=True); c2=np.clip(g+(col-g)*sat,0,1)**gam*np.array(mul[::-1],'f4')*gain; col=c2*(1-hard)+col*hard
+    if sid=='arctic_hare': o0=cv2.resize(tx['col'][...,:3],(S,S)).astype('f4')/255; d0=sm(.24,.10,o0.max(2,keepdims=True)); col=(col*(1-d0)+o0*.8*d0).astype('f4')
     p=out[...,:3]; m=mk>0
     if sid in('siberian_tiger',):
         n1=noise3(p*np.array([3.,5.,5.]),1)-.5; n2=noise3(p*np.array([9.,14.,14.]),2)-.5; ph=(p[...,2]*19+n1*3.2+np.abs(p[...,0])*3+n2*.8); st=np.abs((ph%1)-.5)*2; th=.62+.25*(noise3(p*7+9,4)-.5)*2; s=sm(th,th+.14,st); reg=sm(-.70,-.6,p[...,2])*sm(.52,.40,p[...,2])*sm(.36,.52,p[...,1])*sm(.02,.09,np.abs(p[...,0])+.05); wht=sm(.55,.8,col.min(2)); s=s*reg*(1-.6*wht)*.9; col=col*(1-s[...,None])+np.array([.05,.045,.06])*s[...,None]

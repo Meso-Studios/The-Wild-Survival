@@ -36,15 +36,16 @@ def coat(sid,p,col,m,P,I,J,noise3,back):
         if sid=='spotted_hyena': k*=.72*(1-hdT*.8)*sm(leg*.25,leg*.6,y)
         if sid=='iberian_lynx': k*=.78
         C=put(k*.93,dark if sid!='spotted_hyena' else np.array([.055,.08,.13]))
-    elif sid in('jaguar','snow_leopard','ocelot'):
-        b={'jaguar':(.125,.060,.040),'snow_leopard':(.150,.075,.045),'ocelot':(.105,.055,.040)}[sid]; c,ar=pts(*b,21); d,i=near(c); i0=i[:,0]; ra=ar[i0]; a,o=local(c,i0); st={'jaguar':1.0,'snow_leopard':1.05,'ocelot':1.75}[sid]; e=np.sqrt((a/st)**2+o**2*(1 if st<1.5 else 1.35))/ra; e=np.maximum(e,d[:,0]/ra*.75)+fr*.22; an=np.arctan2(o,a); h=np.random.default_rng(5).uniform(0,6.28,(len(c),3)); big=sm(.55,.85,ra/(b[0]*B)); brk=.5+.5*np.sin(an*3+h[i0,0])*.6+.5*np.sin(an*2+h[i0,1])*.4; w=.085+.075*np.clip(brk,0,1.2); ring=sm(.40+w,.40+w-.07,e)*sm(.40-w-.07,.40-w,e)*sm(-.02,.22,brk+nz(22.,9)*.5); inn=sm(.40,.30,e); solid=sm(.47,.33,e)
+    elif sid in('jaguar','snow_leopard','ocelot','leopard'):
+        b={'jaguar':(.125,.060,.040),'snow_leopard':(.150,.075,.045),'ocelot':(.105,.055,.040),'leopard':(.056,.034,.023)}[sid]; c,ar=pts(*b,21); d,i=near(c); i0=i[:,0]; ra=ar[i0]; a,o=local(c,i0); st={'jaguar':1.0,'snow_leopard':1.05,'ocelot':1.75,'leopard':1.0}[sid]; e=np.sqrt((a/st)**2+o**2*(1 if st<1.5 else 1.35))/ra; e=np.maximum(e,d[:,0]/ra*.75)+fr*.22; an=np.arctan2(o,a); h=np.random.default_rng(5).uniform(0,6.28,(len(c),3)); big=sm(.55,.85,ra/(b[0]*B)); brk=.5+.5*np.sin(an*3+h[i0,0])*.6+.5*np.sin(an*2+h[i0,1])*.4; w=.085+.075*np.clip(brk,0,1.2); ring=sm(.40+w,.40+w-.07,e)*sm(.40-w-.07,.40-w,e)*sm(-.02,.22,brk+nz(22.,9)*.5); inn=sm(.40,.30,e); solid=sm(.47,.33,e)
         dots=np.zeros(len(X))
         if sid=='jaguar':
             q=c+np.random.default_rng(8).normal(0,1,(len(c),3))*ar[:,None]*.12; dd=np.linalg.norm(X-q[i0],axis=1)/ra+fr*.2; dots=sm(.115,.07,dd)
         k=ring*big+solid*(1-big); k=np.maximum(k,dots*big)*(1-.35*white); face=sm(.26*B,.14*B,np.linalg.norm(X-np.array(J['nose']),axis=1)); k*=1-face
-        if sid=='snow_leopard': base=np.array([.60,.66,.69]); lum=C.mean(1,keepdims=True); up=(1-white)*.55; C=C*(1-up[:,None])+base*(lum/lum.mean()*.5+.5)*up[:,None]; dk=np.array([.13,.13,.14])
+        if sid=='leopard': base=np.array([.34,.55,.74]); lum=C.mean(1,keepdims=True); up=(1-white)*.62; C=C*(1-up[:,None])+base*(lum/lum.mean()*.5+.5)*up[:,None]; dk=dark
+        elif sid=='snow_leopard': base=np.array([.60,.66,.69]); lum=C.mean(1,keepdims=True); up=(1-white)*.55; C=C*(1-up[:,None])+base*(lum/lum.mean()*.5+.5)*up[:,None]; dk=np.array([.13,.13,.14])
         else: dk=dark
-        fill={'jaguar':.30,'snow_leopard':.16,'ocelot':.34}[sid]; C=C*(1-(inn*big*fill)[:,None]*np.array([1.,.9,.72])); C=put(k*.94,dk)
+        fill={'jaguar':.30,'snow_leopard':.16,'ocelot':.34,'leopard':.24}[sid]; C=C*(1-(inn*big*fill)[:,None]*np.array([1.,.9,.72])); C=put(k*.94,dk)
         # line of long marks down the spine
         sp=sm(.030*B,.012*B,np.abs(X[:,0]))*sm(.86*B,.93*B,y)*sm(-.05,.10,np.sin(z/B*46+nz(5.,4)*5)); C=put(sp*.8*(1-hdT),dk)
     elif sid=='clouded_leopard':
@@ -58,4 +59,4 @@ def coat(sid,p,col,m,P,I,J,noise3,back):
     elif sid=='raccoon':
         t=sm(J['pelvis'][2]-.16*B,J['pelvis'][2]-.26*B,z); zz=(J['pelvis'][2]-z)/B; r=sm(.35,.65,.5+.5*np.sin(zz*24+nz(9.,3)*1.2)); C=C*(1-t[:,None])+(np.array([.30,.38,.44])*(1-r[:,None])+np.array([.045,.055,.065])*r[:,None])*t[:,None]
     out=col.copy(); out[m]=np.clip(C,0,1); return out
-SET=('cheetah','iberian_lynx','spotted_hyena','jaguar','snow_leopard','ocelot','clouded_leopard','giraffe','bengal_tiger','plains_zebra','raccoon')
+SET=('cheetah','leopard','iberian_lynx','spotted_hyena','jaguar','snow_leopard','ocelot','clouded_leopard','giraffe','bengal_tiger','plains_zebra','raccoon')

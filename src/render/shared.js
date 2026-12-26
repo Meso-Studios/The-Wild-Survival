@@ -9,6 +9,8 @@ export const U = {
   uShT: { value: null }, uShM: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] }, uShB: { value: new THREE.Vector4(0.03, 0.08, 0.25, 1 / 2048) }, uShN: { value: 3 }, uShOn: { value: 1 },
   uTrail: { value: null }, uTrailC: { value: new THREE.Vector2() }, uCloud: { value: new THREE.Vector4(0.45, 0.02, 0.006, 0.35) }, uWet: { value: 0 }, uSnowFall: { value: 0 },
   uNight: { value: 0 }, uPlantA: { value: null }, uPlantN: { value: null }, uGndA: { value: null }, uGndN: { value: null }, uPush: { value: Array.from({ length: 12 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uFlash: { value: 0 },
+  uCl0: { value: null }, uCl1: { value: null }, uClF: { value: 1 },
+  uCvT: { value: null }, uCvB: { value: new THREE.Vector4(0, 0, 0, -1) }, uCvH: { value: new THREE.Vector4() }, uCvA: v3(.03, .05, .06),
 };
 export const HEAD = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler2DShadow;
@@ -33,6 +35,10 @@ float wAt(vec2 xz){ vec2 g=(xz+2048.0)*.25-.5; vec2 f=fract(g); ivec2 i=ivec2(fl
 `;
 export const LIGHT = /* glsl */`
 uniform sampler2DShadow uShT; uniform mat4 uShM[3]; uniform vec4 uShB; uniform int uShN; uniform float uShOn, uFlash;
+#ifdef CAVE
+uniform highp sampler2DArray uCvT; uniform vec4 uCvB,uCvH; uniform vec3 uCvA; float gCv=-1.0;
+float caveL(vec3 p){ if(uCvB.w<-.5) return 1.0; vec2 u=(p.xz-uCvB.xy+.5)/144.0; if(u.x<0.0||u.y<0.0||u.x>1.0||u.y>1.0) return 1.0; vec4 c=texture(uCvT,vec3(u,uCvB.w)); float y=p.y-uCvB.z; return c.a<-2.5||y>c.g+.9||y<c.r-3.0? 1.0 : sat(c.b); }
+#endif
 float cloudSh(vec3 p){ vec2 q=(p.xz-uSun.xz/max(uSun.y,.15)*p.y)*.00052+uTime*uCloud.yz*.35; float c=texture(uNoise,q).r*.65+texture(uNoise,q*2.7+.3).r*.35; return 1.0-uCloud.w*smoothstep(1.0-uCloud.x-.12,1.0-uCloud.x+.2,c); }
 float shCas(int c,vec3 p,float r){ vec2 t=vec2(uShB.w/float(3),uShB.w)*r; vec2 o=vec2((float(c)+clamp(p.x,.004,.996))/3.0,p.y); 
 #ifdef SH_HQ
@@ -42,7 +48,11 @@ float shCas(int c,vec3 p,float r){ vec2 t=vec2(uShB.w/float(3),uShB.w)*r; vec2 o
   float s=texture(uShT,vec3(o+vec2(-.7,-.7)*t,p.z))+texture(uShT,vec3(o+vec2(.7,-.7)*t,p.z))+texture(uShT,vec3(o+vec2(-.7,.7)*t,p.z))+texture(uShT,vec3(o+vec2(.7,.7)*t,p.z)); return s*.25;
 #endif
 }
-float terrSh(vec3 p){ float h=texture(uTSh,(p.xz+2048.0)/WORLD).r; return smoothstep(-2.2,2.2,p.y+1.2-h); }
+float terrSh(vec3 p){ float h=texture(uTSh,(p.xz+2048.0)/WORLD).r; float s=smoothstep(-2.2,2.2,p.y+1.2-h);
+#ifdef CAVE
+  if(uCvH.w>0.0&&p.y<uCvH.y-1.0){ vec2 q=p.xz+uSun.xz/max(uSun.y,.05)*(uCvH.y-p.y)-uCvH.xz; s=max(s,smoothstep(uCvH.w,uCvH.w-.8,length(q))); }
+#endif
+  return s; }
 float shadowAt(vec3 p,vec3 n){ float s=terrSh(p)*cloudSh(p); if(s<.01||uShOn<.5) return s; 
   for(int c=0;c<uShN;c++){ vec3 q=(uShM[c]*vec4(p+n*uShB[c],1.0)).xyz; if(all(greaterThan(q,vec3(.012,.012,.0)))&&all(lessThan(q,vec3(.988,.988,1.0)))){ float k=shCas(c,q,1.0); if(c==uShN-1){ vec2 e=abs(q.xy-.5)*2.0; k=mix(k,1.0,smoothstep(.8,.97,max(e.x,e.y))); } return s*k; } } return s; }
 struct Mat{ vec3 alb; vec3 n; float rough; float ao; float trans; float f0; float sheen; };
@@ -50,14 +60,30 @@ float ggxV(float a2,float nl,float nv){ return .5/max(.012,nl*sqrt(nv*nv*(1.0-a2
 vec3 ambient(vec3 n){ float u=n.y; vec3 a=mix(uAmbH,uAmbT,sat(u)); return mix(a,uAmbG,sat(-u*.85+.12*(1.0-abs(u)))); }
 vec3 shade(Mat m,vec3 wp,vec3 v,float sh){
   float nl=dot(m.n,uSun), nv=clamp(dot(m.n,v),1e-3,1.0); vec3 h=normalize(uSun+v); float nh=sat(dot(m.n,h)), vh=sat(dot(v,h)); float NL=sat(nl);
-  float a=max(m.rough*m.rough,.003),a2=a*a; float d=nh*nh*(a2-1.0)+1.0; float D=a2/(PI*d*d); float F=m.f0+(1.0-m.f0)*pow(1.0-vh,5.0);
+  float a=max(m.rough*m.rough,.003),a2=a*a; float d=nh*nh*(a2-1.0)+1.0; float D=a2/(PI*d*d); float f9=sat(m.f0*26.0); float F=m.f0+(f9-m.f0)*pow(1.0-vh,5.0);
   float spec=min(D*ggxV(a2,NL,nv)*F*NL,mix(.16,2.4,smoothstep(.55,.12,m.rough))); vec3 c=(m.alb/PI*(1.0-F)*NL+spec)*uSunC*sh;
   if(m.trans>0.0){ float b=pow(sat(dot(-v,uSun)),6.0)*.75+.25; c+=m.alb*m.alb*1.9*uSunC*m.trans*b*sat(-nl*.75+.35)*sh/PI*vec3(1.05,1.0,.62)*1.6; }
   if(m.sheen>0.0){ float r=pow(1.0-nv,3.5); c+=m.sheen*r*(uSunC*sh*(.12+.5*pow(sat(dot(-v,uSun)),3.0))+ambient(m.n)*.55)*(m.alb*.6+.12); }
-  vec3 am=ambient(m.n)*m.ao; c+=am*m.alb; vec3 r=reflect(-v,m.n); float Fe=m.f0+(max(1.0-m.rough,m.f0)-m.f0)*pow(1.0-nv,5.0); float so=sat(m.ao*1.2-.1)*smoothstep(-.35,.25,r.y); c+=mix(uAmbG,skyAt(r,m.rough*uSkyMip),sat(r.y*2.0+.5))*Fe*so*(1.0-m.rough*.55);
+  vec3 am=ambient(m.n)*m.ao; float cvk=1.0;
+#ifdef CAVE
+  if(gCv<0.0) gCv=caveL(wp); cvk=gCv; am=am*gCv+uCvA*(1.0-gCv)*m.ao*(.75-.25*m.n.y);
+#endif
+  c+=am*m.alb; vec3 r=reflect(-v,m.n); float Fe=m.f0+(max(min(1.0-m.rough,f9),m.f0)-m.f0)*pow(1.0-nv,5.0); float so=sat(m.ao*1.2-.1)*smoothstep(-.35,.25,r.y); c+=mix(uAmbG,skyAt(r,m.rough*uSkyMip),sat(r.y*2.0+.5))*Fe*so*(1.0-m.rough*.55)*cvk;
+#ifdef CAVE
+  c+=uCvA*(1.0-gCv)*Fe*so*(.5+.5*sin(r.x*9.0+r.z*7.0+r.y*5.0))*1.4;
+#endif
+ 
   return c+m.alb*uFlash*sat(m.n.y*.5+.5)*3.0; }
 vec3 fogged(vec3 c,vec3 wp){ vec3 d=wp-uCam; float L=length(d); d/=max(L,1e-3); float hf=uFog.y; float b=uFog.x*exp(-max(uCam.y-uFog.z,-20.0)*hf); float t=d.y*hf; float f=b*(abs(t)>1e-5? (1.0-exp(-L*t))/t : L); f+=L*uFog.w+L*L*1.6e-8; f=1.0-exp(-f); f*=smoothstep(0.0,18.0,L);
-  vec3 fc=skyAt(normalize(vec3(d.x,max(d.y,.02)+.03,d.z)),4.0)*uFogT; float sg=pow(sat(dot(d,uSun)),8.0); fc+=uSunC*.055*sg*(1.0-uNight*.7); return mix(c,fc,sat(f)); }
+  vec3 fc=skyAt(normalize(vec3(d.x,max(d.y,.02)+.03,d.z)),4.0)*uFogT; float sg=pow(sat(dot(d,uSun)),8.0); fc+=uSunC*.055*sg*(1.0-uNight*.7); 
+#ifdef CAVE
+  float cv=gCv<0.0?caveL(wp):gCv; fc=fc*cv+uCvA*.35*(1.0-cv);
+#endif
+  return mix(c,fc,sat(f)); }
+`;
+export const LEAFT = /* glsl */`
+// every tree its own green: some blue, some yellow, none like plastic
+vec3 leafTint(vec3 c,float t){ float a=fract(t*7.31),b=fract(t*13.7); float g=dot(c,vec3(.25,.65,.10)); float w=smoothstep(.50,.22,min(c.r,min(c.g,c.b))); vec3 o=c; c=mix(vec3(g),c,.86); return mix(o,c*mix(vec3(.70,.86,.88),vec3(1.02,.90,.62),a)*mix(.80,1.12,b),w); }
 `;
 export const TRAIL = /* glsl */`
 uniform sampler2D uTrail; uniform vec2 uTrailC;

@@ -17,3 +17,7 @@ All models were re-posed where needed, cleaned, rigged, reduced to three detail 
 - **Fennec Fox** starts from a kit fox, with larger ears and a new coat.
 - **Siberian Tiger** starts from a Sumatran tiger, with a paler, thicker coat and painted stripes.
 - **Coats** of the cheetah, jaguar, snow leopard, clouded leopard, ocelot, Iberian lynx, Bengal tiger, spotted hyena, giraffe, plains zebra and raccoon were painted or repaired for this game.
+- **Leopard** starts from an Amur leopard, with a longer tail and a painted coat.
+- **Barbary Sheep** starts from a markhor model that already carried curled horns.
+- **Arctic Hare** starts from the brown hare, with a white coat.
+- **Birds.** Bodies are the web models; the spread wings of all birds except the swallow and the bat were built and painted for this game. The macaw was taken off its perch and the flamingo was given a second standing leg.

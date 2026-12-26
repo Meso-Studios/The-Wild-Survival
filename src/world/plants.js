@@ -1,6 +1,6 @@
 // Trees, bushes, rocks: one material, instanced, near mesh -> light mesh -> baked impostor cards.
 import * as THREE from 'three';
-import { U, mat, HGLSL, setShadowHQ } from '../render/shared.js';
+import { U, mat, HGLSL, LEAFT, setShadowHQ } from '../render/shared.js';
 import { hash2, Noise, clamp } from '../core/noise.js';
 import { TREE_KINDS } from './gen.js';
 const PV = /* glsl */`
@@ -8,7 +8,7 @@ in vec4 aN,aD,iA,iB; uniform vec4 uPk; uniform vec4 uPush[12]; out vec3 vW,vN; o
 vec3 plantPos(out vec3 nn){ vec3 p=position*uPk.x*iA.w; float s=iB.x,c=iB.y; p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); nn=vec3(aN.x*c+aN.z*s,aN.y,-aN.x*s+aN.z*c); vec3 w=iA.xyz+p; float fx=aD.y; if(fx>.004){ vec2 wd=normalize(uWind.xy); float g=texture(uNoise,iA.xz*.004-wd*uTime*.035*uWind.z).g; float gu=uWind.z*(.35+1.5*g*g); float ph=dot(iA.xz,vec2(.37,.71)); float sw=sin(uTime*1.25+ph)*.35+.65; w.xz+=wd*fx*fx*gu*sw*min(p.y*.075+.1,1.1); float fl=aD.w>.4&&aD.w<.6?1.0:0.0; float t=uTime*(2.6+gu)+aD.z*31.0+dot(p,vec3(1.3,.7,1.1)); w+=vec3(sin(t),sin(t*1.31+1.0)*.7,cos(t*.93))*fl*(.012+.034*gu)*(.4+fx);
   if(uPk.w>.5){ for(int i=0;i<12;i++){ vec4 q=uPush[i]; if(q.w<=0.0) break; vec2 d=w.xz-q.xz; float l=length(d); if(l<q.w){ float k=(1.0-l/q.w)*fx; w.xz+=d/(l+.05)*k*q.w*.6; w.y-=k*p.y*.55; } } } } return w; }
 `;
-const PF = /* glsl */`
+const PF = LEAFT + /* glsl */`
 in vec3 vW,vN; in vec2 vT; in vec4 vD; in float vAO; out vec4 o; uniform sampler2DArray uPlantA,uPlantN; uniform vec4 uPk;
 void main(){ float l=floor(vD.x*255.0+.5); vec4 a=texture(uPlantA,vec3(vT,l)); bool leaf=vD.w>.4&&vD.w<.6; vec3 V=uCam-vW; float D=length(V); V/=D;
   if(D<1.2&&ign(gl_FragCoord.xy)>(D-.5)*1.43) discard; if(leaf){
@@ -20,10 +20,10 @@ void main(){ float l=floor(vD.x*255.0+.5); vec4 a=texture(uPlantA,vec3(vT,l)); b
   } else a.a=1.0;
   vec4 nm=texture(uPlantN,vec3(vT,l)); vec3 n=normalize(vN); vec3 dp1=dFdx(vW),dp2=dFdy(vW); vec2 d1=dFdx(vT),d2=dFdy(vT); vec3 p2=cross(dp2,n),p1=cross(n,dp1); vec3 T=p2*d1.x+p1*d2.x,Bi=p2*d1.y+p1*d2.y; float iv=inversesqrt(max(max(dot(T,T),dot(Bi,Bi)),1e-12)); vec2 q=nm.xy*2.0-1.0; vec3 nr=normalize(n+(T*q.x-Bi*q.y)*iv*(leaf?.45:1.0));
   if(leaf){ if(dot(nr,V)<0.0) nr=normalize(nr-V*dot(nr,V)*1.2); }
-  vec3 al=a.rgb*a.rgb*(a.rgb*.3+.7); float hv=vD.z; al*=mix(.78,1.18,hv); if(leaf) al*=mix(vec3(1.0),vec3(1.22,1.02,.7),smoothstep(.72,1.0,hv)*.7);
+  vec3 al=a.rgb*a.rgb*(a.rgb*.3+.7); float hv=vD.z; if(leaf) al=leafTint(al,hv); else al*=mix(.78,1.18,hv);
   float sn=uPk.y; float ro=nm.z*.9+.1; if(sn>0.0){ float k=smoothstep(.12,.62,nr.y*.75+.25*texture(uNoise,vW.xz*.31+vW.y*.17).g+(leaf?.10:.0))*sn*(leaf?.8:1.0); al=mix(al,vec3(.86,.89,.94),k); ro=mix(ro,.65,k); }
   if(!leaf&&uPk.z>0.0){ float k=smoothstep(.35,.8,n.y+ (nm.a-.5)*.5)*uPk.z; al=mix(al,vec3(.05,.085,.018),k*.75); }
-  Mat m; m.alb=al; m.n=nr; m.rough=max(ro,leaf?.68:.45); m.ao=vAO*(leaf?1.0:nm.a); m.trans=leaf?.85*vAO:0.0; m.f0=leaf?.018:.035; m.sheen=0.0; float sh=shadowAt(vW,n); if(leaf) sh*=mix(.35,1.0,vAO); vec3 c=shade(m,vW,V,sh); o=vec4(fogged(c,vW),a.a); }
+  Mat m; m.alb=al; m.n=nr; m.rough=max(ro,leaf?.68:.45); m.ao=vAO*(leaf?1.0:nm.a); m.trans=leaf?.80*vAO:0.0; m.f0=leaf?.018:.035; m.sheen=0.0; float sh=shadowAt(vW,n); if(leaf) sh*=mix(.35,1.0,vAO); vec3 c=shade(m,vW,V,sh); o=vec4(fogged(c,vW),a.a); }
 `;
 const SF = `out vec4 o; in vec3 vW,vN; in vec2 vT; in vec4 vD; in float vAO; uniform sampler2DArray uPlantA; void main(){ if(vD.w>.4&&vD.w<.6&&texture(uPlantA,vec3(vT,floor(vD.x*255.0+.5))).a<.4) discard; o=vec4(1); }`;
 const DF = `out vec4 o; in vec3 vW,vN; in vec2 vT; in vec4 vD; in float vAO; uniform sampler2DArray uPlantA; void main(){ if(vD.w>.4&&vD.w<.6){ if(texture(uPlantA,vec3(vT,floor(vD.x*255.0+.5))).a<.46) discard; } float D=distance(uCam,vW); if(D<1.2&&ign(gl_FragCoord.xy)>(D-.5)*1.43) discard; o=vec4(1); }`;
@@ -61,7 +61,7 @@ export class Plants {
   // small things for a 32 m cell; made once, same every time
   cell(cx, cz) {
     const key = cx * 1000 + cz; let c = this.cells.get(key); if (c) { c.u = this.tick; return c; } const t = this.t, S = 32, out = [], sd = t.w.seed; const x0 = cx * S - 2048, z0 = cz * S - 2048; const G = 9, st = S / G;
-    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const a = cx * G + i, b = cz * G + j, r = hash2(a, b, sd + 11), r1 = hash2(a, b, sd + 12), r2 = hash2(a, b, sd + 13), r3 = hash2(a, b, sd + 14), r4 = hash2(a, b, sd + 15); const x = x0 + (i + r1) * st, z = z0 + (j + r2) * st, y = t.h(x, z), wl = t.water(x, z); if (y < .3 || x < -2040 || z < -2040 || x > 2040 || z > 2040) continue; const bi = t.biome(x, z), tr = t.aux(x, z, 2), wet = t.aux(x, z, 0), under = wl > y; const sl = Math.abs(t.h(x + 1.5, z) - y) + Math.abs(t.h(x, z + 1.5) - y); const cl = this.nz.fbm(x * .02, z * .02, 2); let n = null, s = .75 + r3 * .6, sink = 0, W = 0, eat = 0;
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const a = cx * G + i, b = cz * G + j, r = hash2(a, b, sd + 11), r1 = hash2(a, b, sd + 12), r2 = hash2(a, b, sd + 13), r3 = hash2(a, b, sd + 14), r4 = hash2(a, b, sd + 15); const x = x0 + (i + r1) * st, z = z0 + (j + r2) * st, y = t.h(x, z), wl = t.water(x, z); if (t.w.normal[((Math.min(2047, (z + 2048) >> 1)) * 2048 + Math.min(2047, (x + 2048) >> 1)) * 4 + 3] === 0) continue; if (y < .3 || x < -2040 || z < -2040 || x > 2040 || z > 2040) continue; const bi = t.biome(x, z), tr = t.aux(x, z, 2), wet = t.aux(x, z, 0), under = wl > y; const sl = Math.abs(t.h(x + 1.5, z) - y) + Math.abs(t.h(x, z + 1.5) - y); const cl = this.nz.fbm(x * .02, z * .02, 2); let n = null, s = .75 + r3 * .6, sink = 0, W = 0, eat = 0;
       const rockR = r4 < .06 ? 2.1 : r4 < .3 ? 1.1 : .55;
       if (under) { if (wl - y < .55 && wl - y > .02 && bi !== 0 && r < .30) { n = 'reeds'; s *= .9; } else if (r > .985) { n = 'rockB' + (r3 * 7 | 0); s = rockR; } else continue; }
       else if (bi === 0) { if (r < .035 + sl * .03) { n = ['rockA0', 'rockA1', 'rockA2', 'rockA3', 'rockA4', 'rockB0', 'rockB2', 'rockB3', 'rockB5'][r3 * 9 | 0]; s = rockR * 1.15; W = 1; } else if (r < .043 && tr > .2) { n = r3 < .5 ? 'log' : 'stumpA'; W = 1; s = .9; } else if (r < .088 && sl < .8) { n = 'bushC'; W = 1; s *= .7; eat = 1; } }
@@ -69,7 +69,7 @@ export class Plants {
       else if (bi === 2) { if (r < .016 + sl * .03) { n = 'rockA' + (r3 * 6 | 0); s = rockR * 1.1; } else if (r < .03) n = r3 < .6 ? 'log' : 'stumpB'; else if (r < .15) { n = 'philo'; s *= 1.05; eat = 1; } else if (r < .15 + .28 * clamp(cl + .6)) { n = 'fern' + (r3 * 4 | 0); s *= 1.35; eat = 1; } else if (r > .955) { n = 'banana'; s *= 1.1; eat = 1; } else if (r > .90) { n = 'bushB'; eat = 1; } else if (r > .89) n = 'palmS'; }
       else { if (sl < .9 && r < .004 + (sl > .35 ? .02 : 0)) { n = 'desertRock'; s = .4 + r3 * 1.1; } else if (wet > .4 && r < .16) { n = r3 < .25 ? 'bushC' : r3 < .85 ? 'dryTuft' : 'palmS'; eat = 1; } else if (r < .022 && cl > -.05) { n = r3 < .8 ? 'dryTuft' : 'bushC'; s *= .9; eat = 1; } else if (r > .9985) n = 'branches'; else if (r > .997) { n = 'acaciaB'; s = .35; eat = 1; } }
       if (!n) continue; if (/rock|desert/.test(n)) sink = s * .12; out.push({ n: (W ? 'W_' : 'S_') + n, x, y: y - sink - (sl > .7 ? sl * .12 : 0), z, s, r: r1 * 6.283, t: r4, eat, id: a * 65536 + b, R: /rock|log|stump|desert/.test(n) ? this.def[n].r * s * .72 : 0 }); }
-    c = { a: out, u: this.tick }; this.cells.set(key, c); return c;
+    for (const e of this.extra?.get(key) || []) out.push({ ...e, R: this.def[e.n.slice(2)].r * e.s * .72, r: e.r }); c = { a: out, u: this.tick }; this.cells.set(key, c); return c;
   }
   trunk(x, z, rad, cb) { // tree trunks and rocks near a point
     const C = this.C, cn = this.cn; for (let j = Math.max(0, (z - rad + 2048) / C | 0); j <= Math.min(cn - 1, (z + rad + 2048) / C | 0); j++) for (let i = Math.max(0, (x - rad + 2048) / C | 0); i <= Math.min(cn - 1, (x + rad + 2048) / C | 0); i++) { const c = j * cn + i; for (let k = this.cs[c]; k < this.cs[c + 1]; k++) { const a = this.tr[k * 6] - x, b = this.tr[k * 6 + 2] - z; if (a * a + b * b < rad * rad) { const kd = this.tr[k * 6 + 5], s = this.tr[k * 6 + 3]; cb(a, b, (kd === 0 ? .36 : kd === 4 ? .62 : kd === 2 ? .55 : kd === 7 ? .5 : kd === 6 ? .28 : .3) * s); } } }
@@ -102,14 +102,14 @@ export class Plants {
     r.setRenderTarget(pr); r.setClearColor(pc, pa); this.impT = [A, Nn];
     this.icap = this.q.mobile ? 16000 : 34000; const g = this.ig = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.iA = new THREE.InstancedBufferAttribute(new Float32Array(this.icap * 4), 4); this.iB = new THREE.InstancedBufferAttribute(new Float32Array(this.icap * 4), 4); this.iA.setUsage(THREE.DynamicDrawUsage); this.iB.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iA', this.iA); g.setAttribute('iB', this.iB); g.instanceCount = 0;
     const row = TREE_KINDS.map(k => Math.max(0, kinds.indexOf(k))), dm = TREE_KINDS.map((k, i) => new THREE.Vector3(...(dims[row[i]] || [1, 1]), row[i]));
-    const m = mat({ defines: this.q.msaa ? { A2C: 1 } : {}, uniforms: { uIA: { value: A.texture }, uIN: { value: Nn.texture }, uDm: { value: dm }, uRows: { value: rows } }, vert: `in vec4 iA,iB; uniform vec3 uDm[${TREE_KINDS.length}]; uniform float uRows; out vec2 vT; out float vL; out vec3 vW; out float vC,vS,vR; void main(){ vL=position.y; vec3 dm=uDm[int(iB.y)]; vec2 d=uCam.xz-iA.xz; float D=length(d); d/=max(D,1e-3); vec3 r=vec3(d.y,0,-d.x); vec3 w=iA.xyz+r*position.x*dm.x*iA.w; w.y+=(position.y-.012)*dm.y*iA.w; w.xz+=normalize(uWind.xy)*position.y*position.y*sin(uTime*1.25+dot(iA.xz,vec2(.37,.71)))*.12*uWind.z; float an=atan(d.x,d.y)-iB.x; float v=floor(mod(an/6.2831853*8.0+.5,8.0)); vT=vec2((v+position.x*.5+.5)/8.0,(dm.z+clamp(position.y,.004,.996))/uRows); vW=w; vC=iB.z; vR=iB.x; vS=dm.y*iA.w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
-      frag: `in vec2 vT; in float vL; in vec3 vW; in float vC,vS,vR; out vec4 o; uniform sampler2D uIA,uIN; void main(){ float fL=fwidth(vL); if(vL>.985-fL*1.6||vL<.004+fL*1.2) discard; vec4 a=texture(uIA,vT); float D=distance(uCam,vW); float al=a.a;
+    const m = mat({ defines: this.q.msaa ? { A2C: 1 } : {}, uniforms: { uIA: { value: A.texture }, uIN: { value: Nn.texture }, uDm: { value: dm }, uRows: { value: rows } }, vert: `in vec4 iA,iB; uniform vec3 uDm[${TREE_KINDS.length}]; uniform float uRows; uniform sampler2D uAux; out float vDn; out vec2 vT; out float vL; out vec3 vW; out float vC,vS,vR; void main(){ vL=position.y; vec3 dm=uDm[int(iB.y)]; vec2 d=uCam.xz-iA.xz; float D=length(d); d/=max(D,1e-3); vec3 r=vec3(d.y,0,-d.x); vec3 w=iA.xyz+r*position.x*dm.x*iA.w; float hh=(position.y-.012)*dm.y*iA.w; float el=clamp((uCam.y-iA.y)/max(D,1.0),0.0,1.4); vec3 up=normalize(vec3(-d.x*el*.75,1.0,-d.y*el*.75)); w+=up*hh; vDn=textureLod(uAux,(iA.xz+2048.0)/WORLD,1.0).z; w.xz+=normalize(uWind.xy)*position.y*position.y*sin(uTime*1.25+dot(iA.xz,vec2(.37,.71)))*.12*uWind.z; float an=atan(d.x,d.y)-iB.x; float v=floor(mod(an/6.2831853*8.0+.5,8.0)); vT=vec2((v+position.x*.5+.5)/8.0,(dm.z+clamp(position.y,.004,.996))/uRows); vW=w; vC=iB.z; vR=iB.x; vS=dm.y*iA.w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
+      frag: LEAFT + `in float vDn; in vec2 vT; in float vL; in vec3 vW; in float vC,vS,vR; out vec4 o; uniform sampler2D uIA,uIN; void main(){ float fL=fwidth(vL); if(vL>.985-fL*1.6||vL<.004+fL*1.2) discard; vec4 a=texture(uIA,vT); float D=distance(uCam,vW); float al=a.a;
 #ifdef A2C
 al=sat((al-.36)/max(fwidth(al),.08)+.5); if(al<.03) discard;
 #else
 if(al<.36) discard;
 #endif
-vec4 nt=texture(uIN,vT); vec3 c=a.rgb/max(a.a,.2); c=c*c*(c*.3+.7)*mix(.78,1.18,vC); vec3 n=normalize(nt.xyz/max(a.a,.2)*2.0-1.0); float s=sin(vR),k=cos(vR); n=vec3(n.x*k+n.z*s,n.y,-n.x*s+n.z*k); vec3 V=normalize(uCam-vW); Mat m; m.alb=c; m.n=n; m.rough=.8; m.ao=sat(nt.a/max(a.a,.2))*.95; m.trans=.7*m.ao; m.f0=.02; m.sheen=0.0; float sh=terrSh(vW)*cloudSh(vW)*mix(.45,1.0,m.ao); o=vec4(fogged(shade(m,vW,V,sh),vW),al); }` });
+vec4 nt=texture(uIN,vT); vec3 c=a.rgb/max(a.a,.2); c=leafTint(c*c*(c*.3+.7),vC); vec3 n=normalize(nt.xyz/max(a.a,.2)*2.0-1.0); float s=sin(vR),k=cos(vR); n=vec3(n.x*k+n.z*s,n.y,-n.x*s+n.z*k); vec3 V=normalize(uCam-vW); Mat m; m.alb=c; m.n=n; m.rough=.8; float deep=mix(1.0,smoothstep(-.10,.78,vL),sat(vDn*1.35)); m.ao=sat(nt.a/max(a.a,.2))*.95*mix(.28,1.0,deep); m.trans=.6*m.ao; m.f0=.02; m.sheen=0.0; float sh=terrSh(vW)*cloudSh(vW)*mix(.30,1.0,m.ao)*mix(.35,1.0,deep); o=vec4(fogged(shade(m,vW,V,sh),vW),al); }` });
     m.alphaToCoverage = !!this.q.msaa; this.imp = new THREE.Mesh(g, m); this.imp.frustumCulled = false; this.imp.renderOrder = 6; this.scene.add(this.imp);
   }
 }

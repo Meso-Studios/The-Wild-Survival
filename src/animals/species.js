@@ -1,7 +1,7 @@
 // 57 real animals. sh = shoulder height (m), kg, hp, dmg, walk/run (m/s), st = stamina s, fur (m), herd size, voice.
 const S = (id, name, latin, bio, role, play, o) => ({ id, name, latin, bio, role, play, ...o });
-export const BIOMES = ['Snowbound', 'Forest', 'Jungle', 'Sahara'];
-const SN = 0, FO = 1, JU = 2, SA = 3, P = 'pred', Y = 'prey';
+export const BIOMES = ['Snowbound', 'Forest', 'Jungle', 'Sahara', 'Caves'];
+const SN = 0, FO = 1, JU = 2, SA = 3, CA = 4, P = 'pred', Y = 'prey';
 export const SPECIES = [
   // ---- FOREST
   S('gray_wolf', 'Gray Wolf', 'Canis lupus', FO, P, 1, { sh: .80, kg: 45, hp: 110, dmg: 17, walk: 1.6, run: 15.5, st: 26, fur: .055, herd: [4, 7], voice: 'howl', atk: ['snapBite', 'hamstring', 'lunge'], txt: 'Hunts by wearing prey down. Never far from the pack.' }),
@@ -64,6 +64,29 @@ export const SPECIES = [
   S('plains_zebra', 'Plains Zebra', 'Equus quagga', SA, Y, 0, { sh: 1.35, kg: 300, hp: 205, dmg: 27, walk: 1.5, run: 17.5, st: 28, fur: .008, herd: [8, 16], voice: 'bray', atk: ['mule', 'horseBite'] }),
   S('gazelle', "Thomson's Gazelle", 'Eudorcas thomsonii', SA, Y, 0, { sh: .65, kg: 25, hp: 58, dmg: 8, walk: 1.3, run: 22, st: 24, fur: .008, herd: [10, 18], voice: 'bleat', atk: ['hornStab', 'antlerSweep'] }),
   S('caracal', 'Caracal', 'Caracal caracal', SA, P, 0, { sh: .48, kg: 15, hp: 60, dmg: 12, walk: 1.3, run: 17.5, st: 11, fur: .012, herd: [1, 2], voice: 'yowl', atk: ['catFlurry', 'highPounce'] }),
+  S('brown_hare', 'Brown Hare', 'Lepus europaeus', FO, Y, 0, { sh: .30, kg: 3.8, hp: 26, dmg: 4, walk: .8, run: 17.5, st: 16, fur: .025, herd: [3, 5], voice: 'none', atk: ['mule', 'snapBite'] }),
+  S('arctic_hare', 'Arctic Hare', 'Lepus arcticus', SN, Y, 0, { sh: .32, kg: 4.2, hp: 28, dmg: 4, walk: .8, run: 16.5, st: 17, fur: .035, herd: [4, 8], voice: 'none', atk: ['mule', 'snapBite'] }),
+  // ---- CAVES
+  S('leopard', 'Leopard', 'Panthera pardus', CA, P, 1, { sh: .68, kg: 62, hp: 135, dmg: 24, walk: 1.4, run: 16, st: 12, fur: .020, herd: [1, 2], voice: 'cough', atk: ['catSwipe', 'skullBite', 'highPounce'], txt: 'Drags its kill into the dark and eats alone.' }),
+  S('striped_hyena', 'Striped Hyena', 'Hyaena hyaena', CA, P, 1, { sh: .72, kg: 38, hp: 125, dmg: 19, walk: 1.4, run: 13.5, st: 28, fur: .045, herd: [2, 4], voice: 'growl', atk: ['snapBite', 'gripBite', 'shakeBite'], txt: 'Dens deep in rock. Jaws that crack bone.' }),
+  S('porcupine', 'Porcupine', 'Erethizon dorsatum', CA, Y, 1, { sh: .34, kg: 11, hp: 105, dmg: 15, walk: .7, run: 6.2, st: 16, fur: .05, herd: [2, 4], voice: 'chitter', atk: ['quillSlap', 'quillBack', 'snapBite'], txt: 'Slow and calm. Whoever bites it pays in quills.', quill: 1 }),
+  S('barbary_sheep', 'Barbary Sheep', 'Ammotragus lervia', CA, Y, 1, { sh: .98, kg: 115, hp: 175, dmg: 25, walk: 1.3, run: 13.5, st: 22, fur: .035, herd: [5, 9], voice: 'bleat', atk: ['buttShort', 'sideHook', 'ramCharge'], txt: 'Rests in cool caves by day. Heavy horns, sure feet.' }),
+  S('black_bear', 'Black Bear', 'Ursus americanus', CA, P, 0, { sh: .92, kg: 135, hp: 215, dmg: 26, walk: 1.3, run: 12.5, st: 14, fur: .055, herd: [1, 2], voice: 'roarBear', atk: ['bearSwipe', 'clawHug'] }),
+  S('wildcat', 'European Wildcat', 'Felis silvestris', CA, P, 0, { sh: .38, kg: 6, hp: 44, dmg: 9, walk: 1.1, run: 12.5, st: 12, fur: .035, herd: [1, 2], voice: 'yowl', atk: ['catFlurry', 'napeBite'] }),
+  S('chamois', 'Chamois', 'Rupicapra rupicapra', CA, Y, 0, { sh: .80, kg: 42, hp: 88, dmg: 13, walk: 1.3, run: 14, st: 22, fur: .03, herd: [4, 8], voice: 'whistle', atk: ['hornStab', 'mule'] }),
+  S('salamander', 'Fire Salamander', 'Salamandra salamandra', CA, Y, 0, { sh: .045, kg: .05, hp: 6, dmg: 1, walk: .10, run: .35, st: 10, fur: 0, herd: [3, 6], voice: 'none', atk: ['snapBite'], swim: .4 }),
+  // ---- WINGS: cr cruise speed, gnd speed on foot, beat wing beats per second, amp half stroke, perch poses in radians
+  S('golden_eagle', 'Golden Eagle', 'Aquila chrysaetos', FO, P, 1, { sh: .55, kg: 5, hp: 92, dmg: 21, walk: .8, run: 26, st: 26, fur: 0, herd: [1, 2], voice: 'eagle', atk: ['talonStrike', 'beakTear', 'stoop'], txt: 'Rides warm air for hours. Drops out of the sun, talons first.', fly: 1, cr: 15, gnd: 2.4, beat: 2.7, amp: .72, act: 'soar', fan: 1.5 }),
+  S('snowy_owl', 'Snowy Owl', 'Bubo scandiacus', SN, P, 1, { sh: .42, kg: 2.2, hp: 74, dmg: 16, walk: .6, run: 21, st: 24, fur: 0, herd: [1, 2], voice: 'owl', atk: ['talonStrike', 'beakTear', 'stoop'], txt: 'Flies without a sound. Hears a mouse under the snow.', fly: 1, cr: 11.5, gnd: 1.8, beat: 3.1, amp: .74, act: 'quarter', quiet: 1, tilt: 1.0, headDip: .22, nq: .16, fan: 1.2 }),
+  S('scarlet_macaw', 'Scarlet Macaw', 'Ara macao', JU, Y, 1, { sh: .24, kg: 1.1, hp: 66, dmg: 12, walk: .5, run: 23, st: 30, fur: 0, herd: [5, 8], voice: 'macaw', atk: ['beakCrack', 'clawKick', 'wingFlurry'], txt: 'Loud, bright and clever. A beak that opens iron nuts.', fly: 1, cr: 14.5, gnd: 1.4, beat: 5.0, amp: .66, act: 'flock', pose: .42, legX: 1.9, tilt: .62, headDip: .8, fan: .5 }),
+  S('flamingo', 'Greater Flamingo', 'Phoenicopterus roseus', SA, Y, 1, { sh: .90, kg: 3, hp: 82, dmg: 12, walk: .9, run: 22, st: 30, fur: 0, herd: [8, 12], voice: 'goose', atk: ['neckJab', 'wingSlap', 'legKick'], txt: 'Wades where the heat keeps others out. Safe only in numbers.', fly: 1, cr: 16, gnd: 5.2, beat: 4.0, amp: .62, act: 'wade', headUp: .62, tilt: .42, headDip: 1.7, fan: .4 }),
+  S('raven', 'Common Raven', 'Corvus corax', FO, Y, 0, { sh: .32, kg: 1.2, hp: 34, dmg: 6, walk: .7, run: 19, st: 30, fur: 0, herd: [3, 6], voice: 'raven', atk: ['beakTear', 'clawKick'], fly: 1, cr: 12.5, gnd: 2.0, beat: 3.8, amp: .68, act: 'scav', fan: 1.1 }),
+  S('canada_goose', 'Canada Goose', 'Branta canadensis', SN, Y, 0, { sh: .54, kg: 4.5, hp: 56, dmg: 8, walk: .7, run: 24, st: 40, fur: 0, herd: [7, 11], voice: 'goose', atk: ['neckJab', 'wingSlap'], fly: 1, cr: 17, gnd: 3.0, beat: 4.1, amp: .60, act: 'vee', tilt: .30, fan: .6 }),
+  S('harpy_eagle', 'Harpy Eagle', 'Harpia harpyja', JU, P, 0, { sh: .53, kg: 7, hp: 98, dmg: 22, walk: .7, run: 23, st: 22, fur: 0, herd: [1, 2], voice: 'eagle', atk: ['talonStrike', 'beakTear', 'stoop'], fly: 1, cr: 13, gnd: 2.2, beat: 3.0, amp: .74, act: 'soar', fan: 1.6 }),
+  S('toucan', 'Toco Toucan', 'Ramphastos toco', JU, Y, 0, { sh: .29, kg: .7, hp: 30, dmg: 5, walk: .5, run: 17, st: 22, fur: 0, herd: [3, 5], voice: 'toucan', atk: ['beakCrack', 'clawKick'], fly: 1, cr: 11.5, gnd: 1.4, beat: 5.4, amp: .70, act: 'flock', pose: .52, tilt: .42, headDip: .40, fan: .5 }),
+  S('griffon_vulture', 'Griffon Vulture', 'Gyps fulvus', SA, P, 0, { sh: .68, kg: 9, hp: 94, dmg: 13, walk: .7, run: 21, st: 40, fur: 0, herd: [4, 7], voice: 'vulture', atk: ['beakTear', 'wingSlap'], fly: 1, cr: 13, gnd: 2.6, beat: 2.3, amp: .70, act: 'vulture', headUp: .45, pose: .62, tilt: .74, headDip: .72, fan: 1.0 }),
+  S('swallow', 'Barn Swallow', 'Hirundo rustica', FO, Y, 0, { sh: .13, kg: .03, hp: 5, dmg: 1, walk: .3, run: 17, st: 60, fur: 0, herd: [6, 10], voice: 'swallow', atk: ['beakTear'], fly: 1, cr: 11, gnd: .5, beat: 7.0, amp: .85, act: 'dart', fan: .4 }),
+  S('bat', 'Brown Bat', 'Myotis lucifugus', CA, Y, 0, { sh: .10, kg: .04, hp: 5, dmg: 1, walk: .2, run: 11, st: 60, fur: 0, herd: [9, 14], voice: 'bat', atk: ['beakTear'], fly: 1, cr: 7.5, gnd: .3, beat: 9.0, amp: .95, act: 'bat' }),
 ];
 export const BY = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 // linear size used by the fight rules: cube root of weight

@@ -44,7 +44,7 @@ def voxel(P,I):
         m=k==n; g=[(i/n,j/n) for i in range(n+1) for j in range(n+1-i)]; u=np.array(g); Q=A[m][:,None]*(1-u.sum(1))[None,:,None]+B[m][:,None]*u[None,:,0,None]+C[m][:,None]*u[None,:,1,None]; q=((Q.reshape(-1,3)-mn)/h+2).astype(int); occ[q[:,0],q[:,1],q[:,2]]=True
     ext,_=ndi.label(~occ); solid=ext!=ext[0,0,0]; return solid,mn-2*h,h
 FAM={ # wrist frac, hock frac of leg merge height ; foot length style
- 'canid':(.36,.40),'felid':(.30,.33),'ursid':(.16,.16),'cervid':(.47,.50),'bovid':(.40,.46),'caprid':(.44,.48),'antelope':(.47,.51),'suid':(.38,.42),'equid':(.46,.52),'camel':(.42,.44),'giraffid':(.46,.47),'elephant':(.24,.24),'rhino':(.30,.32),'tapir':(.32,.36),'hyaenid':(.36,.40),'mustelid':(.22,.22),'reptile':(.3,.3),'ape':(.3,.16),'anteater':(.2,.2)}
+ 'canid':(.36,.40),'felid':(.30,.33),'ursid':(.16,.16),'cervid':(.47,.50),'bovid':(.40,.46),'caprid':(.44,.48),'antelope':(.47,.51),'suid':(.38,.42),'equid':(.46,.52),'camel':(.42,.44),'giraffid':(.46,.47),'elephant':(.24,.24),'rhino':(.30,.32),'tapir':(.32,.36),'hyaenid':(.36,.40),'mustelid':(.22,.22),'reptile':(.3,.3),'ape':(.3,.16),'anteater':(.2,.2),'rodent':(.2,.2),'leporid':(.2,.12)}
 def legs(solid,org,h,H,fix):
     # slices from the ground up
     ny=solid.shape[1]; lay0=max(2,int((H*.035)/h)+2); tracks=[]
@@ -79,7 +79,11 @@ def process(sid,dbg=True):
     if 'manual' in fx:
         cx=0 if sid=='black_caiman' else None
         if cx is None: m=np.abs(P[:,2]-np.median(P[:,2]))<.25; P=P-np.array([np.median(P[m,0]),0,0])
-        s,org,h=voxel(P,I); J={k:np.array(v,float) for k,v in fx['manual'].items()}; meta=dict(sid=sid,fam=fam,H=float(P[:,1].max()),L=float(P[:,2].max()-P[:,2].min()),mf=.2,mh=.2,zf=.4,zh=-.2)
+        J={k:np.array(v,float) for k,v in fx['manual'].items()}
+        if 'tilt' in fx:
+            c_,s_=np.cos(fx['tilt']),np.sin(fx['tilt']); rx=lambda q: np.column_stack([q[:,0],q[:,1]*c_-q[:,2]*s_,q[:,1]*s_+q[:,2]*c_]); P=rx(P); N=rx(N); oy=np.percentile(P[:,1],.05); P[:,1]-=oy
+            for k in J: J[k][1]-=oy
+        s,org,h=voxel(P,I); meta=dict(sid=sid,fam=fam,H=float(P[:,1].max()),L=float(P[:,2].max()-P[:,2].min()),mf=.2,mh=.2,zf=.4,zh=-.2)
         np.savez(OUT+sid+'.npz',P=P,N=N,T=T,I=I,solid=s,org=org,h=h); json.dump(dict(J={k:[round(float(x),4) for x in v] for k,v in J.items()},meta=meta),open(OUT+sid+'.json','w'))
         if dbg: debug(sid,P,I,T,tx,J)
         return J,meta

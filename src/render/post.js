@@ -16,6 +16,9 @@ export class Post {
       #ifdef SHARP
         vec3 a=smp(u+vec2(0,uPx.y)),b=smp(u-vec2(0,uPx.y)),d=smp(u+vec2(uPx.x,0)),e=smp(u-vec2(uPx.x,0)); vec3 mn=min(c,min(min(a,b),min(d,e))),mx=max(c,max(max(a,b),max(d,e))); vec3 am=sqrt(clamp(min(mn,2.0-mx)/max(mx,1e-3),0.0,1.0)); float w=-am.g*.13; c=max((c+(a+b+d+e)*w)/(1.0+4.0*w),0.0);
       #endif
+      #ifdef FXAA
+        { vec3 L=vec3(.299,.587,.114); vec3 k=1.0/(1.0+vec3(0)); float m0=dot(c/(1.0+c),L),n1=dot(a/(1.0+a),L),s1=dot(b/(1.0+b),L),e1=dot(d/(1.0+d),L),w1=dot(e/(1.0+e),L); float hi=max(m0,max(max(n1,s1),max(e1,w1))),lo=min(m0,min(min(n1,s1),min(e1,w1))); if(hi-lo>max(.02,hi*.10)){ vec2 g=vec2(-(n1-s1),(e1-w1)); float gl=length(g)+1e-5; vec2 dr=g/gl*uPx; vec3 q1=smp(u+dr*.5),q2=smp(u-dr*.5),q3=smp(u+dr*1.6),q4=smp(u-dr*1.6); vec3 A2=(q1+q2)*.5,B2=A2*.5+(q3+q4)*.25; float lb=dot(B2/(1.0+B2),L); c=lb<lo||lb>hi?A2:B2; } }
+      #endif
       #ifdef DOF
         if(uDof>.01){ float dz=texture(uD,u).r; float z=uNF.x*uNF.y/(uNF.y-dz*(uNF.y-uNF.x)); float k=clamp((abs(z-uFocus)-1.2)/uFocus,0.0,1.0)*uDof; if(k>.02){ vec3 s=c; float w=1.0; for(int i=0;i<22;i++){ float f=sqrt((float(i)+.5)/22.0),an=float(i)*2.39996; vec2 q=u+vec2(cos(an)*uPx.x,sin(an)*uPx.y)*f*k*13.0; s+=smp(q); w+=1.0; } c=s/w; } }
       #endif
@@ -26,9 +29,9 @@ export class Post {
       #ifdef SHAFT
         if(uSunS.z>.01){ vec2 d2=(uSunS.xy-u)/18.0; vec2 p=u+d2*ign(gl_FragCoord.xy); float s=0.0; for(int i=0;i<18;i++){ s+=step(.99999,texture(uD,p).r)*(1.0-float(i)/20.0); p+=d2; } float r=length((uSunS.xy-u)*vec2(1.5,1)); c+=uSunC*s*.0021*uSunS.z*exp(-r*2.1); }
       #endif
-        c*=uExp; if(uUW>.01) c=mix(c,c*vec3(.32,.72,.78)+vec3(.0,.012,.016),uUW*.85); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,uSat),0.0)*uGr.rgb; c=agx(c); vec3 lum=vec3(dot(c,vec3(.2126,.7152,.0722))); c=pow(c,vec3(1.16)); c=lum+(c-lum)*1.24; c=AI*c; c=clamp(c,0.0,1.0);
+        c*=uExp; if(uUW>.01) c=mix(c,c*vec3(.32,.72,.78)+vec3(.0,.012,.016),uUW*.85); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,uSat),0.0)*uGr.rgb; c=agx(c); vec3 lum=vec3(dot(c,vec3(.2126,.7152,.0722))); c=pow(c,vec3(1.27)); c=lum+(c-lum)*1.20; c*=1.06; c=AI*c; c=clamp(c,0.0,1.0);
         vec2 q=vUv*2.0-1.0; float v=dot(q,q)*.5; c*=1.0-uVig*v*v*1.15; if(uHurt>.005){ float n=texture(uNoise,vUv*vec2(1.6,1.0)).r; float e=smoothstep(1.15-uHurt*.75,1.75,length(q)+n*.45); c=mix(c,vec3(.23,.008,.005)*(.5+n),e*min(1.0,uHurt*1.5)); } if(uSense>.01){ float g=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(g)*vec3(.72,.88,1.0)*.85,uSense*.72); c*=1.0-uSense*.35*v; }
-        c+=(ign(gl_FragCoord.xy+fract(uTime)*61.0)-.5)/110.0; o=vec4(mix(c,vec3(0),uFade),1); }`, { defines: { ...(q.ssao ? { AO: 1 } : {}), ...(q.shafts ? { SHAFT: 1 } : {}), ...(q.dof ? { DOF: 1 } : {}), SHARP: 1 } });
+        c+=(ign(gl_FragCoord.xy+fract(uTime)*61.0)-.5)/110.0; o=vec4(mix(c,vec3(0),uFade),1); }`, { defines: { ...(q.ssao ? { AO: 1 } : {}), ...(q.shafts ? { SHAFT: 1 } : {}), ...(q.dof ? { DOF: 1 } : {}), SHARP: 1, ...(q.msaa ? {} : { FXAA: 1 }) } });
     this.bl = []; this.resize(8, 8); }
   resize(w, h) { w = Math.max(8, w | 0); h = Math.max(8, h | 0); if (this.w === w && this.h === h) return; this.w = w; this.h = h; const q = this.q; this.rt?.dispose(); this.rt?.depthTexture?.dispose(); const needD = q.ssao || q.shafts || q.dof; this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, samples: q.msaa || 0, depthBuffer: true, resolveDepthBuffer: !!needD, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); if (needD) { const d = this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); d.minFilter = d.magFilter = THREE.NearestFilter; }
     for (const b of this.bl) b.dispose(); this.bl = []; let a = w >> 1, c = h >> 1; for (let i = 0; i < (q.bloomN || 5); i++) { this.bl.push(new THREE.WebGLRenderTarget(Math.max(2, a), Math.max(2, c), { type: THREE.HalfFloatType, depthBuffer: false })); a >>= 1; c >>= 1; } this.aoT?.dispose(); if (q.ssao) this.aoT = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false, type: THREE.UnsignedByteType, format: THREE.RedFormat }); }

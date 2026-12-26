@@ -1,6 +1,6 @@
 // Real scattering sky, volumetric-look clouds, stars, moon; also feeds fog, reflections and ambient light.
 import * as THREE from 'three';
-import { U, HEAD, mat } from './shared.js';
+import { U, HEAD, mat } from './shared.js'; import { Clouds } from './clouds.js';
 const fsq = new THREE.BufferGeometry(); fsq.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); fsq.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
 export const FSQ = fsq;
 const VS = 'out vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,1.0,1.0); }';
@@ -13,12 +13,12 @@ vec3 atm(vec3 d,vec3 s){ vec3 o=vec3(0,RE+300.0,0); float L=ray(o,d,RA), ds=L/14
   float c=dot(d,s), g=.76; float pr=3.0/(16.0*PI)*(1.0+c*c), pm=3.0/(8.0*PI)*((1.0-g*g)*(1.0+c*c))/((2.0+g*g)*pow(1.0+g*g-2.0*g*c,1.5)); return (R*BR*pr+M*BM*pm)*21.0; }
 `;
 const CLOUD = /* glsl */`
-float cden(vec2 p){ float n=texture(uNoise,p).r*.6+texture(uNoise,p*2.31+uTime*.0006).r*.27+texture(uNoise,p*6.7).g*.13; return n; }
-vec4 clouds(vec3 d,vec3 L,vec3 lc,vec3 am){ if(d.y<.015) return vec4(0); vec2 p=d.xz/(d.y+.09)*.115+uCam.xz*.000012+uTime*uCloud.yz*.12; float cv=.80-uCloud.x*.62; float n=cden(p); float a=smoothstep(cv-.03,cv+.17,n); if(a<.003) return vec4(0);
-  vec2 ld=L.xz/(abs(L.y)+.25)*.0085; float s=0.0; for(int i=1;i<=4;i++) s+=smoothstep(cv,cv+.24,cden(p+ld*float(i)))*.27; float dens=a*(.6+.7*smoothstep(cv,cv+.45,n)); float be=exp(-s*2.3), pw=1.0-exp(-dens*3.0); float c=dot(d,L); float ph=.62+1.7*pow(sat(c),14.0)*(1.0-a*.7)+.3*pow(sat(c),3.0); vec3 col=lc*(be*.86+.14)*mix(.62,1.0,pw)*ph*.27+am*(.55+.45*(1.0-dens*.6)); float hz=smoothstep(.015,.17,d.y); return vec4(col,a*hz*.97); }
+uniform sampler2D uCl0,uCl1; uniform float uClF;
+vec4 clouds(vec3 d){ if(d.y<.012) return vec4(0,0,0,1); vec2 u=octE(d); return mix(texture(uCl0,u),texture(uCl1,u),uClF); }
 `;
 export class Sky {
-  constructor(renderer, size = 128) {
+  constructor(renderer, size = 128, q = {}) {
+    this.clouds = new Clouds(renderer, q);
     this.r = renderer; this.turb = { value: 2.2 }; this.trueSun = { value: new THREE.Vector3(0, 1, 0) }; this.moon = { value: new THREE.Vector3(0, 1, 0) };
     const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
     this.atmT = new THREE.WebGLRenderTarget(size, size, o);
@@ -27,13 +27,13 @@ export class Sky {
     const un = { uTrueSun: this.trueSun, uTurb: this.turb, uAtm: { value: this.atmT.texture }, uMoon: this.moon, uIVP: { value: new THREE.Matrix4() } }; this.un = un;
     const mk = (f, x = {}) => mat({ light: false, vert: VS, frag: f, uniforms: un, depthTest: false, depthWrite: false, ...x });
     this.mA = mk(ATM + `in vec2 vUv; out vec4 o; void main(){ vec3 d=octD(vUv); vec3 c=atm(d,uTrueSun); vec3 nt=mix(vec3(.004,.006,.013),vec3(.0012,.002,.006),d.y)*1.6; o=vec4(c+nt*uNight,1); }`);
-    this.mE = mk(CLOUD + `in vec2 vUv; uniform sampler2D uAtm; out vec4 o; void main(){ vec3 d=octD(vUv); vec3 c=texture(uAtm,vUv).rgb; vec4 k=clouds(d,uSun,uSunC,uAmbT); o=vec4(mix(c,k.rgb,k.a),1); }`);
+    this.mE = mk(CLOUD + `in vec2 vUv; uniform sampler2D uAtm; out vec4 o; void main(){ vec3 d=octD(vUv); vec3 c=texture(uAtm,vUv).rgb; vec4 k=clouds(d); o=vec4(c*k.a+k.rgb,1); }`);
     this.mS = mk(CLOUD + `in vec2 vUv; uniform sampler2D uAtm; uniform mat4 uIVP; uniform vec3 uTrueSun,uMoon; out vec4 o;
       void main(){ vec4 q=uIVP*vec4(vUv*2.0-1.0,1.0,1.0); vec3 d=normalize(q.xyz/q.w-uCam); vec3 dd=vec3(d.x,max(d.y,.0),d.z); vec3 c=texture(uAtm,mix(vec2(.5),octE(dd),.99)).rgb;
       float mu=dot(d,uTrueSun); float up=smoothstep(-.02,.03,d.y); c+=uSunC*(smoothstep(.99989,.99996,mu)*42.0+pow(sat(mu),900.0)*.6)*up*(1.0-uNight);
       if(uNight>.02){ vec3 sd=d; float an=uTime*.0008; sd.xz=mat2(cos(an),-sin(an),sin(an),cos(an))*sd.xz; vec3 g=sd*170.0; vec3 id=floor(g); vec3 f=fract(g)-.5; float h=hash13(id); float st=step(.9935,h)*smoothstep(.32,.0,length(f+(vec3(hash13(id+7.0),hash13(id+3.0),hash13(id+5.0))-.5)*.4)); float tw=.65+.35*sin(uTime*3.0+h*900.0); float mw=pow(sat(1.0-abs(dot(sd,normalize(vec3(.4,.55,-.73))))*2.6),2.0); float mn=texture(uNoise,sd.xz*1.3+sd.y).r; c+=(st*tw*vec3(.9,.95,1.1)*(.35+h*.0)+mw*mn*mn*vec3(.018,.02,.034)*1.5)*uNight*up; 
         float mo=dot(d,uMoon); if(mo>.998){ vec3 mr=normalize(cross(uMoon,vec3(0,1,0))),mu2=cross(mr,uMoon); vec2 mp=vec2(dot(d,mr),dot(d,mu2))/.021; float r=length(mp); if(r<1.0){ vec3 mn2=vec3(mp,sqrt(1.0-r*r)); float mt=texture(uNoise,mp*.23+.4).g; c+=vec3(1.0,.97,.9)*(.35+.75*mt)*.95*smoothstep(1.0,.93,r)*sat(mn2.x*.45+mn2.z*.95)*uNight; } } c+=vec3(.10,.12,.17)*pow(sat(mo),260.0)*uNight*.8*up; }
-      vec4 k=clouds(d,uSun,uSunC,uAmbT); c=mix(c,k.rgb,k.a); if(d.y<.02){ vec3 f=skyAt(normalize(vec3(d.x,.05,d.z)),4.0)*uFogT; c=mix(c,f,smoothstep(.03,-.01,d.y)); } o=vec4(c,1); }`, { depthTest: true, depthFunc: THREE.LessEqualDepth });
+      vec4 k=clouds(d); c=c*k.a+k.rgb; if(d.y<.02){ vec3 f=skyAt(normalize(vec3(d.x,.05,d.z)),4.0)*uFogT; c=mix(c,f,smoothstep(.03,-.01,d.y)); } o=vec4(c,1); }`, { depthTest: true, depthFunc: THREE.LessEqualDepth });
     this.scene = new THREE.Scene(); this.q = new THREE.Mesh(fsq, this.mA); this.q.frustumCulled = false; this.scene.add(this.q); this.cam = new THREE.Camera();
     this.dome = new THREE.Mesh(fsq, this.mS); this.dome.frustumCulled = false; this.dome.renderOrder = 50; this.t = -9; this.n = 0;
   }
@@ -52,7 +52,7 @@ export class Sky {
     U.uAmbT.value.set(z[0] * (1 - gz) + gray * gz + nl * .42 + C.x * .018, z[1] * (1 - gz) + gray * gz + nl * .58 + C.y * .018, z[2] * (1 - gz) + gray * gz + nl).multiplyScalar(1.5);
     U.uAmbH.value.set(h[0] * .8 + gray * gz * .4 + nl * .4, h[1] * .8 + gray * gz * .4 + nl * .5, h[2] * .8 + gray * gz * .4 + nl * .8);
     const b = this.bounce || [.16, .13, .085]; U.uAmbG.value.set((C.x * sunY * .3 + U.uAmbT.value.x) * b[0], (C.y * sunY * .3 + U.uAmbT.value.y) * b[1], (C.z * sunY * .3 + U.uAmbT.value.z) * b[2]); this.day = day;
-    this.n++; if (force || this.n % 20 === 1) { this.pass(this.mA, this.atmT); } if (force || this.n % 6 === 1) this.pass(this.mE, this.envT);
+    this.clouds.update(cloud, force); this.n++; if (force || this.n % 20 === 1) { this.pass(this.mA, this.atmT); } if (force || this.n % 6 === 1) this.pass(this.mE, this.envT);
   }
   view(cam) { this.un.uIVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert(); }
   pass(m, t) { this.q.material = m; const p = this.r.getRenderTarget(); this.r.setRenderTarget(t); this.r.render(this.scene, this.cam); this.r.setRenderTarget(p); }

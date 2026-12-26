@@ -12,4 +12,8 @@ SRC = {
  'lion':('african-lion','felid'),'cheetah':('cheetah','felid'),'spotted_hyena':('spotted-hyena','hyaenid'),'wild_dog':('african-wild-dog','canid'),
  'elephant':('walking-elephant','elephant'),'black_rhino':('black-rhinoceros','rhino'),'scimitar_oryx':('scimitar-oryx','antelope'),'dromedary':('dromedary-camel','camel'),
  'fennec_fox':('kit-fox','canid'),'golden_jackal':('golden-jackal','canid'),'caracal':('caracal-wild-cat','felid'),'warthog':('warthog','suid'),'giraffe':('giraffe','giraffid'),'plains_zebra':('plains-zebra','equid'),'gazelle':('gazelle','antelope'),
+ # caves
+ 'leopard':('amur-leopard','felid'),'striped_hyena':('striped-hyena','hyaenid'),'porcupine':('north-american-porcupine','rodent'),'barbary_sheep':('markhor','caprid'),
+ 'black_bear':('black-bear','ursid'),'wildcat':('european-wildcat','felid'),'brown_hare':('european-brown-hare','leporid'),'arctic_hare':('european-brown-hare','leporid'),'chamois':('chamois','caprid'),'salamander':('spotted-salamander','reptile'),
 }
+
